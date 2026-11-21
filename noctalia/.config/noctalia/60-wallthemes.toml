@@ -1,0 +1,8 @@
+# Per-wallpaper bar launcher icon + fastfetch logo/colors.
+# Kit: ~/.local/share/noctalia/wallthemes (edit THEMES in apply.py).
+# This template re-runs it after every palette change; the wallpaper_changed
+# hook (noctalia-on-wallpaper) covers wallpaper switches.
+[theme.templates.user.wallthemes]
+input_path = "/home/phivoss/.local/share/noctalia/wallthemes/colors.tmpl"
+output_path = "/home/phivoss/.cache/noctalia/wallthemes-colors"
+post_hook = "/home/phivoss/.local/share/noctalia/wallthemes/run"

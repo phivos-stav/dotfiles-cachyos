@@ -1,0 +1,8 @@
+# Starting theme chosen in install.sh. Switch any time with SUPER + CTRL + T.
+[theme]
+mode = "dark"
+source = "custom"
+custom_palette = "berserker-armor-5k-3840x2160-13649"
+
+[wallpaper.default]
+path = "/home/phivoss/Projects/Wallpapers/berserker-armor-5k-3840x2160-13649.jpg"

@@ -1,0 +1,198 @@
+# Your Noctalia settings from Omarchy (bar, desktop widgets, lock screen, fonts).
+# install.sh replaces /home/phivoss with your home folder.
+# Changes you make in Noctalia's settings window are saved to
+# ~/.local/state/noctalia/settings.toml and override this file.
+
+[bar.default]
+background_opacity = 0.0
+capsule = true
+capsule_fill = "#332B2B"
+capsule_opacity = 0.84
+capsule_thickness = 0.75
+center = ["clock", "media"]
+compositor_blur = false
+concave_edge_corners = false
+end = ["wallpaper", "notifications", "network", "bluetooth", "airpods", "volume", "battery", "session"]
+font_family = "Iosevka Nerd Font Mono"
+font_weight = 600
+margin_ends = 0
+radius = 13
+radius_top_left = 14
+start = ["launcher", "workspaces", "active_window"]
+
+[desktop_widgets]
+schema_version = 2
+widget_order = ["desktop-widget-0000000000000001", "desktop-widget-0000000000000002"]
+
+[desktop_widgets.grid]
+cell_size = 16
+major_interval = 4
+visible = true
+
+[desktop_widgets.widget.desktop-widget-0000000000000001]
+box_height = 128.0
+box_width = 304.0
+cx = 217.0
+cy = 797.0
+output = "DP-3"
+placement_height = 1080.0
+placement_width = 1920.0
+rotation = 0.0
+type = "media_player"
+
+[desktop_widgets.widget.desktop-widget-0000000000000001.settings]
+album_art_background = false
+album_art_blur = 16
+audio_visualizer = true
+background = false
+hide_when_no_media = true
+
+[desktop_widgets.widget.desktop-widget-0000000000000002]
+box_height = 0.0
+box_width = 0.0
+cx = 128.0
+cy = 156.5
+output = "DP-3"
+placement_height = 1080.0
+placement_width = 1920.0
+rotation = 0.0
+type = "clock"
+
+[desktop_widgets.widget.desktop-widget-0000000000000002.settings]
+background_color = "#030303"
+background_opacity = 1.0
+center_text = true
+clock_style = "digital"
+color = "primary"
+
+[location]
+address = "Nicosia, Cyprus"
+
+[lockscreen_widgets]
+enabled = false
+schema_version = 2
+widget_order = ["lockscreen-login-box@DP-5", "lockscreen-login-box@DP-3", "lockscreen-login-box@eDP-1"]
+
+[lockscreen_widgets.grid]
+cell_size = 16
+major_interval = 4
+visible = true
+
+[lockscreen_widgets.widget."lockscreen-login-box@DP-3"]
+box_height = 196.0
+box_width = 810.0
+cx = 960.0
+cy = 898.0
+output = "DP-3"
+placement_height = 1080.0
+placement_width = 1920.0
+rotation = 0.0
+type = "login_box"
+
+[lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
+background_color = "surface_container"
+background_opacity = 0.88
+background_radius = 12.0
+center_password_text = false
+input_opacity = 1.0
+input_radius = 6.0
+layout = "regular"
+show_caps_lock = true
+show_keyboard_layout = true
+show_login_button = true
+show_media = true
+show_password_reveal = true
+show_session_buttons = true
+show_unlock_hint = true
+show_weather = true
+
+[lockscreen_widgets.widget."lockscreen-login-box@DP-5"]
+box_height = 196.0
+box_width = 810.0
+cx = 1024.0
+cy = 970.0
+output = "DP-5"
+placement_height = 1152.0
+placement_width = 2048.0
+rotation = 0.0
+type = "login_box"
+
+[lockscreen_widgets.widget."lockscreen-login-box@DP-5".settings]
+background_color = "surface_container"
+background_opacity = 0.88
+background_radius = 12.0
+center_password_text = false
+input_opacity = 1.0
+input_radius = 6.0
+layout = "regular"
+show_caps_lock = true
+show_keyboard_layout = true
+show_login_button = true
+show_media = true
+show_password_reveal = true
+show_session_buttons = true
+show_unlock_hint = true
+show_weather = true
+
+[lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+box_height = 196.0
+box_width = 810.0
+cx = 960.0
+cy = 898.0
+output = "eDP-1"
+placement_height = 1080.0
+placement_width = 1920.0
+rotation = 0.0
+type = "login_box"
+
+[lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+background_color = "surface_container"
+background_opacity = 0.88
+background_radius = 12.0
+center_password_text = false
+input_opacity = 1.0
+input_radius = 6.0
+layout = "regular"
+show_caps_lock = true
+show_keyboard_layout = true
+show_login_button = true
+show_media = true
+show_password_reveal = true
+show_session_buttons = true
+show_unlock_hint = true
+show_weather = true
+
+[shell]
+font_family = "Iosevka Nerd Font Mono"
+
+# Your current look: the "Garnet" community palette. Picking one of your
+# Omarchy themes (SUPER + CTRL + T) overrides this.
+[theme]
+builtin = "Noctalia"
+community_palette = "Garnet"
+mode = "dark"
+source = "community"
+wallpaper_scheme = "m3-content"
+
+[wallpaper]
+directory = "/home/phivoss/Projects/Wallpapers"
+
+[wallpaper.default]
+path = "/home/phivoss/Projects/Wallpapers/berserker-armor-5k-3840x2160-13649.jpg"
+
+[widget.launcher]
+custom_image = "/home/phivoss/.local/share/noctalia/berserk/brand-of-sacrifice.svg"
+custom_image_colorize = false
+
+[widget.media]
+hide_when_no_media = true
+show_progress = true
+title_scroll = "on_hover"
+
+[widget.network]
+show_label = false
+
+# AirPods community plugin (harveywuk/airpods) — hidden unless AirPods are connected.
+[widget.airpods]
+type = "harveywuk/airpods:airpods"
+hide_when_disconnected = true

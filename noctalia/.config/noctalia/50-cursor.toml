@@ -1,0 +1,6 @@
+# Mouse cursor follows the Noctalia palette: a recolored copy of Bibata-Modern-Ice
+# is rebuilt as "Noctalia-Cursor" on every palette change.
+[theme.templates.user.cursor]
+input_path = "/home/phivoss/.local/share/noctalia/cursor/colors.tmpl"
+output_path = "/home/phivoss/.cache/noctalia/cursor-colors"
+post_hook = "python3 /home/phivoss/.local/share/noctalia/cursor/recolor.py"

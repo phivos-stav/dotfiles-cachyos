@@ -1,0 +1,5 @@
+# Only Spotify / spotify_player feed the media widgets (desktop + bar).
+# Noctalia has no per-widget player filter, so every other player is
+# blacklisted here. Add more names if another app sneaks in.
+[shell.mpris]
+blacklist = ["chromium", "librewolf", "firefox", "mpv", "vlc", "brave", "kdeconnect", "plasma-browser-integration"]

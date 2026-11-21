@@ -1,0 +1,146 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "kitty-direct",
+    "source": "~/.config/fastfetch/berserk.png",
+    "width": 30,
+    "height": 23,
+    "padding": {
+      "top": 2,
+      "right": 6,
+      "left": 2
+    }
+  },
+  "display": {
+    "disableLinewrap": true,
+    "separator": "  ",
+    "key": {
+      "width": 18
+    }
+  },
+  "modules": [
+    "break",
+    "break",
+    {
+      "type": "custom",
+      "format": "\u001b[38;2;120;0;30m┌───────────────────── Hardware ─────────────────────┐"
+    },
+    {
+      "type": "host",
+      "key": " ├   PC",
+      "keyColor": "red"
+    },
+    {
+      "type": "cpu",
+      "key": " ├   CPU",
+      "keyColor": "red",
+      "showPeCoreCount": true
+    },
+    {
+      "type": "gpu",
+      "key": " ├ 󰢮  GPU",
+      "keyColor": "red",
+      "detectionMethod": "pci",
+      "format": "{name}"
+    },
+    {
+      "type": "display",
+      "key": " ├ 󰍹  Display",
+      "keyColor": "red"
+    },
+    {
+      "type": "disk",
+      "key": " ├ 󰋊  Disk",
+      "keyColor": "red"
+    },
+    {
+      "type": "memory",
+      "key": " ├   RAM",
+      "keyColor": "red"
+    },
+    {
+      "type": "swap",
+      "key": " └ 󰓡  Swap",
+      "keyColor": "red"
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[38;2;120;0;30m└────────────────────────────────────────────────────┘"
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "\u001b[38;2;120;0;30m┌───────────────────── Software ─────────────────────┐"
+    },
+    {
+      "type": "os",
+      "key": " ├   OS",
+      "keyColor": "bright_red"
+    },
+    {
+      "type": "kernel",
+      "key": " ├   Kernel",
+      "keyColor": "bright_red"
+    },
+    {
+      "type": "wm",
+      "key": " ├   WM",
+      "keyColor": "bright_red"
+    },
+    {
+      "type": "de",
+      "key": " ├ 󰟉  DE",
+      "keyColor": "bright_red"
+    },
+    {
+      "type": "shell",
+      "key": " ├   Shell",
+      "keyColor": "bright_red"
+    },
+    {
+      "type": "terminal",
+      "key": " ├   Terminal",
+      "keyColor": "bright_red"
+    },
+    {
+      "type": "packages",
+      "key": " ├ 󰏖  Packages",
+      "keyColor": "bright_red"
+    },
+    {
+      "type": "wmtheme",
+      "key": " ├ 󰉼  Theme",
+      "keyColor": "bright_red"
+    },
+    {
+      "type": "terminalfont",
+      "key": " └   Font",
+      "keyColor": "bright_red"
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[38;2;120;0;30m└────────────────────────────────────────────────────┘"
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "\u001b[38;2;120;0;30m┌────────────── Age / Uptime / Update ───────────────┐"
+    },
+    {
+      "type": "command",
+      "key": " ├ 󱦟  OS Age",
+      "keyColor": "white",
+      "text": "echo $(( ($(date +%s) - $(stat -c %W /)) / 86400 )) days"
+    },
+    {
+      "type": "uptime",
+      "key": " └ 󱫐  Uptime",
+      "keyColor": "white"
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[38;2;120;0;30m└────────────────────────────────────────────────────┘"
+    },
+    "break"
+  ]
+}

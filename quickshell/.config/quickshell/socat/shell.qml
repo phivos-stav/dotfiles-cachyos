@@ -1,0 +1,25 @@
+//@ pragma UseQApplication
+//@ pragma IconTheme breeze-dark
+import Quickshell
+import qs.modules.bar
+import qs.modules.overlays
+import qs.modules.ipc
+import qs.modules.desktop
+import qs.modules.dock
+import qs.modules.idle
+
+ShellRoot {
+    Ipc {}
+    Bottom {}
+    DesktopWidgets {}
+    IslandCatcher {}
+    Bar {}
+    Dock {}
+    Top {}
+    ThemeWindow {}
+    WallpaperWindow {}
+    VolumeWindow {}
+    NotificationWindow {}
+    LockScreen {}
+    Idle {}
+}

@@ -1,3 +1,8 @@
 *.bak
 *.bak[0-9]*
 fish/.config/fish/fish_variables
+.qmlls.ini
+__pycache__/
+quickshell/.config/quickshell/socat/settings/launcher-history.json
+quickshell/.config/quickshell/socat/settings/discord-seen.json
+quickshell/.config/quickshell/socat/settings/discord.token

@@ -1,0 +1,16 @@
+#!/bin/sh
+# socat-restart: stop every running socat Quickshell and start exactly one again.
+# Finds instances by config path (`qs list --all`), so it also catches one that
+# re-exec'd itself without its -c args. Safe to run from any terminal.
+set -u
+qs list --all 2>/dev/null | awk '/^Instance/{id=$2} /Process ID:/{pid=$3} /Config path:.*\/quickshell\/socat\/shell.qml/{print pid}' |
+	while read -r pid; do qs kill --pid "$pid" >/dev/null 2>&1 || kill "$pid"; done
+# Wait for them to go.
+i=0
+while qs list --all 2>/dev/null | grep -q '/quickshell/socat/shell.qml' && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
+
+: "${WAYLAND_DISPLAY:=wayland-1}"
+export WAYLAND_DISPLAY QT_QPA_PLATFORMTHEME=gtk3 QT_QPA_PLATFORM='wayland;xcb' QT_QUICK_CONTROLS_STYLE=Fusion
+setsid -f qs -c socat -d >/dev/null 2>&1
+sleep 1
+qs list --all 2>/dev/null | grep -c '/quickshell/socat/shell.qml' | xargs -I{} echo "socat running: {} instance(s)"

@@ -1,0 +1,61 @@
+#!/bin/sh
+# shell-do <action> [args]: run a desktop-shell action on whichever shell is running.
+# The socat Quickshell (~/.config/quickshell/socat, started with `qs -c socat -d`)
+# if it is up, otherwise Caelestia. Used by ~/.config/hypr/caelestia.lua keybinds.
+# Actions a shell doesn't have do nothing.
+
+S="qs -c socat ipc call config"
+C="caelestia shell"
+a=$1; shift
+
+# Ask quickshell itself: the process can re-exec without its -c args (e.g. after a pragma edit).
+if qs list --all 2>/dev/null | grep -q '/quickshell/socat/shell.qml'; then
+	case $a in
+	launcher)        exec $S toggleLauncher ;;
+	clipboard)       exec $S toggleClipboard ;;
+	power)           exec $S togglePower ;;
+	settings)        exec $S openPicker ;;
+	utilities|dashboard) exec $S toggleControl ;;
+	wallpaper)       exec $S toggleWallpapers ;;
+	dnd)             exec $S toggleDnd ;;
+	lock)            exec $S lock ;;
+	caffeine)        exec $S toggleCaffeine ;;
+	screenshot|screenshot-window) exec $S screenshot ;;
+	screenshot-full)
+		mkdir -p ~/Pictures/Screenshots
+		f=~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png
+		grim "$f" && wl-copy <"$f" && notify-send -a Screenshot -i "$f" "Screenshot copied" "Saved to ~/Pictures/Screenshots/${f##*/}" ;;
+	next)            exec $S nextTrack ;;
+	previous)        exec $S prevTrack ;;
+	playPause)       exec $S playPause ;;
+	brightness)      brightnessctl "$@"; exec $S osdBrightness ;;
+	notif-clear)     exec $S clearNotifs ;;
+	random-wallpaper) exec ~/.local/bin/wallpaper-set --random ;;
+	cycle-output)    exec $S cycleOutput ;;
+	*)               exit 0 ;; # bar, sidebar: socat has none
+	esac
+else
+	case $a in
+	launcher)        exec $C drawers toggle launcher ;;
+	clipboard)       exec caelestia clipboard ;;
+	power)           exec $C drawers toggle session ;;
+	bar)             exec $C drawers toggle bar ;;
+	settings)        exec $C nexus open ;;
+	utilities)       exec $C drawers toggle utilities ;;
+	dashboard)       exec $C drawers toggle dashboard ;;
+	sidebar)         exec $C drawers toggle sidebar ;;
+	wallpaper)       exec ~/.local/bin/wallpaper-pick ;;
+	random-wallpaper) exec ~/.local/bin/wallpaper-set --random ;;
+	notif-clear)     exec $C notifs clear ;;
+	dnd)             exec $C notifs toggleDnd ;;
+	lock)            exec $C lock lock ;;
+	caffeine)        exec $C idleInhibitor toggle ;;
+	screenshot)      exec $C picker openFreeze ;;
+	screenshot-window) exec $C picker open ;;
+	screenshot-full) exec caelestia screenshot ;;
+	next|previous|playPause) exec $C mpris "$a" ;;
+	cycle-output)    exec $C audio cycleOutput ;;
+	brightness)      exec brightnessctl "$@" ;;
+	*)               echo "shell-do: unknown action $a" >&2; exit 1 ;;
+	esac
+fi

@@ -85,7 +85,7 @@ Singleton {
                 property bool banners: true
                 /* live activities in the idle pill: album art, timer, recording dot, Do Not Disturb */
                 property bool activities: true
-                /* synced lyrics (lrclib.net) under the idle pill while music plays */
+                /* synced lyrics (lrclib.net) in the hover panel's media card while music plays */
                 property bool lyrics: true
             }
             property JsonObject pomodoro: JsonObject {

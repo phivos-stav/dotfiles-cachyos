@@ -623,32 +623,7 @@ Variants {
                             id: acts
                             x: eq.x + eq.implicitWidth
                             anchors.verticalCenter: parent.verticalCenter
-                            readonly property real totalW: lyricChip.width + pomoChip.width + timerChip.width + recChip.width + dndChip.width
-
-                            /* synced lyric line (Lyrics service, lrclib.net); fixed width so the
-                             * island doesn't resize on every line */
-                            ActChip {
-                                id: lyricChip
-                                on: Config.cfg.island.activities && Lyrics.has
-                                natural: 230
-
-                                StyledText {
-                                    id: lyricText
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 230
-                                    text: Lyrics.line === "" ? "♪" : Lyrics.line
-                                    elide: Text.ElideRight
-                                    textSize: Config.cfg.appearance.fontSize - 2
-                                    color: Colors.pillFg
-                                    opacity: 0.9
-
-                                    onTextChanged: lyricFade.restart()
-                                    SequentialAnimation {
-                                        id: lyricFade
-                                        NumberAnimation { target: lyricText; property: "opacity"; from: 0.2; to: 0.9; duration: 260; easing.type: Easing.OutCubic }
-                                    }
-                                }
-                            }
+                            readonly property real totalW: pomoChip.width + timerChip.width + recChip.width + dndChip.width
 
                             /* Pomodoro: brain while focusing, coffee on a break */
                             ActChip {

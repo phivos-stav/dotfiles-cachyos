@@ -1038,7 +1038,7 @@ Panel {
                     id: entry
                     required property int index
                     required property var modelData
-                    readonly property string iconSource: modelData.image ? modelData.image : (modelData.appIcon ? Quickshell.iconPath(modelData.appIcon, true) : "")
+                    readonly property string iconSource: modelData.image ? modelData.image : (modelData.appIcon ? (modelData.appIcon.startsWith("/") ? "file://" + modelData.appIcon : modelData.appIcon.startsWith("file://") ? modelData.appIcon : Quickshell.iconPath(modelData.appIcon, true)) : "")
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: 62

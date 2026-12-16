@@ -85,6 +85,23 @@ Singleton {
                 property bool banners: true
                 /* live activities in the idle pill: album art, timer, recording dot, Do Not Disturb */
                 property bool activities: true
+                /* synced lyrics (lrclib.net) under the idle pill while music plays */
+                property bool lyrics: true
+            }
+            property JsonObject pomodoro: JsonObject {
+                property int focus: 25 // minutes
+                property int shortBreak: 5
+                property int longBreak: 15
+                property int rounds: 4 // focus blocks before a long break
+                property bool dnd: true // Do Not Disturb during focus blocks
+            }
+            property JsonObject game: JsonObject {
+                /* game mode turns itself on while a game window is open */
+                property bool auto: true
+                /* ...and switches the Odyssey to 1080p @ 120 Hz for it (back after) */
+                property bool autoRes: true
+                /* window classes that count as games (regex, case-insensitive) */
+                property string classes: "^steam_app_|^gamescope$|\\.exe$|^minecraft|^lutris-game"
             }
             property JsonObject dock: JsonObject {
                 property bool enabled: true

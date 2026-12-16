@@ -98,6 +98,15 @@ IpcHandler {
     function lock() {
         Toggles.lock();
     }
+    function togglePomodoro() {
+        Pomodoro.toggle();
+    }
+    function skipPomodoro() {
+        Pomodoro.skip();
+    }
+    function toggleResolution() {
+        Display.toggle();
+    }
     function setWallpaper(path: string): void {
         Toggles.setWallpaper(path);
     }

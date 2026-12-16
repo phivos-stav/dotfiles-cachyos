@@ -14,7 +14,7 @@ Panel {
     property alias timerStart: dismissTimer
     property real dismissProgress: 1.0
     readonly property color tone: notification?.urgency === NotificationUrgency.Critical ? Colors.urgent : Colors.accent
-    readonly property string iconSource: notification?.image ? notification.image : (notification?.appIcon ? Quickshell.iconPath(notification.appIcon, true) : "")
+    readonly property string iconSource: notification?.image ? notification.image : (notification?.appIcon ? (notification.appIcon.startsWith("/") ? "file://" + notification.appIcon : notification.appIcon.startsWith("file://") ? notification.appIcon : Quickshell.iconPath(notification.appIcon, true)) : "")
 
     implicitWidth: Math.max(360, (nScreen?.width ?? 0) / 6)
     implicitHeight: 84

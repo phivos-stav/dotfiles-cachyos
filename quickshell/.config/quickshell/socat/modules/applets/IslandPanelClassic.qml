@@ -36,6 +36,13 @@ Panel {
     readonly property real progress: hasLength ? Math.min(Math.max(player.position / player.length, 0), 1) : 0
     readonly property real shownProgress: dragRatio >= 0 ? dragRatio : progress
     readonly property int smallFont: Config.cfg.appearance.fontSize - 2
+    property bool sinkMenu: false
+
+    function sinkName(node) {
+        if (!node)
+            return "None";
+        return (node.description || node.nickname || node.name).replace(/ (Analog|Digital) Stereo$/, "").replace(/ USB Audio$/, "");
+    }
 
     readonly property var battery: UPower.displayDevice
     readonly property bool hasBattery: battery.isLaptopBattery
@@ -460,6 +467,8 @@ Panel {
     border.width: 0
 
     onShownChanged: {
+        if (!shown)
+            sinkMenu = false;
         if (shown) {
             NotiServer.unread = 0;
             Brightness.refresh();
@@ -572,6 +581,115 @@ Panel {
                 subtitle: Bt.enabled ? (Bt.device?.name ?? "On") : "Off"
                 active: Bt.enabled
                 onClicked: Bt.toggle()
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+
+            Tile {
+                iconName: "monitor"
+                title: "Odyssey"
+                subtitle: Display.busy ? "Switching…" : Display.label
+                active: Display.mode === "1080"
+                onClicked: Display.toggle()
+            }
+            Tile {
+                iconName: "speaker-high"
+                title: "Output"
+                subtitle: root.sinkName(Audio.defaultAudio)
+                active: root.sinkMenu
+                onClicked: root.sinkMenu = !root.sinkMenu
+            }
+        }
+
+        /* audio output picker (opened by the Output tile) */
+        Rectangle {
+            Layout.fillWidth: true
+            visible: root.sinkMenu
+            implicitHeight: sinkCol.implicitHeight + 12
+            radius: 22
+            color: Colors.pillCard2
+            border.width: 1
+            border.color: Colors.pillLine
+
+            ColumnLayout {
+                id: sinkCol
+                anchors.fill: parent
+                anchors.margins: 6
+                spacing: 2
+
+                Repeater {
+                    model: Audio.sinks
+
+                    delegate: Rectangle {
+                        id: sinkRow
+                        required property var modelData
+                        readonly property bool current: modelData === Audio.defaultAudio
+                        Layout.fillWidth: true
+                        implicitHeight: 36
+                        radius: 18
+                        color: sinkArea.containsMouse ? Colors.pillCircle : "transparent"
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 14
+                            anchors.rightMargin: 14
+                            spacing: 10
+
+                            StyledIcon {
+                                width: 14
+                                height: 14
+                                iconName: /headphone|headset|blackshark|hrtf/i.test(sinkRow.modelData.description + sinkRow.modelData.name) ? "headphones" : "speaker-high"
+                                tint: sinkRow.current ? Colors.accent : Colors.pillSubtle
+                            }
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: root.sinkName(sinkRow.modelData)
+                                color: sinkRow.current ? Colors.pillFg : Colors.pillSubtle
+                                elide: Text.ElideRight
+                            }
+                            StyledIcon {
+                                visible: sinkRow.current
+                                width: 14
+                                height: 14
+                                iconName: "check"
+                                tint: Colors.accent
+                            }
+                        }
+                        MouseArea {
+                            id: sinkArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                Audio.setDefaultSink(sinkRow.modelData);
+                                root.sinkMenu = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+
+            Tile {
+                iconName: Pomodoro.running && Pomodoro.phase !== "focus" ? "coffee" : "brain"
+                title: Pomodoro.running ? Pomodoro.label + " · " + Pomodoro.text : "Focus"
+                subtitle: Pomodoro.running ? "Click to stop · " + Pomodoro.done + " done" : Config.cfg.pomodoro.focus + " / " + Config.cfg.pomodoro.shortBreak + " min Pomodoro"
+                active: Pomodoro.running
+                onClicked: Pomodoro.toggle()
+            }
+            Tile {
+                iconName: "game-controller"
+                title: "Game mode"
+                subtitle: Toggles.gameMode ? "On" : (Config.cfg.game.auto ? "Auto with games" : "Off")
+                active: Toggles.gameMode
+                onClicked: Toggles.gameMode = !Toggles.gameMode
             }
         }
 
@@ -794,6 +912,29 @@ Panel {
                     }
                 }
 
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    visible: Lyrics.has
+                    spacing: 2
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: Lyrics.line === "" ? "♪" : Lyrics.line
+                        wght: Typography.wEmph
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                    }
+                    StyledText {
+                        Layout.fillWidth: true
+                        visible: text !== ""
+                        text: Lyrics.next
+                        color: Colors.pillSubtle
+                        textSize: root.smallFont
+                        elide: Text.ElideRight
+                    }
+                }
+
                 Item {
                     id: seek
                     Layout.fillWidth: true
@@ -961,7 +1102,7 @@ Panel {
                         id: entry
                         required property int index
                         required property var modelData
-                        readonly property string iconSource: modelData.image ? modelData.image : (modelData.appIcon ? Quickshell.iconPath(modelData.appIcon, true) : "")
+                        readonly property string iconSource: modelData.image ? modelData.image : (modelData.appIcon ? (modelData.appIcon.startsWith("/") ? "file://" + modelData.appIcon : modelData.appIcon.startsWith("file://") ? modelData.appIcon : Quickshell.iconPath(modelData.appIcon, true)) : "")
 
                         Layout.fillWidth: true
                         Layout.preferredHeight: 67

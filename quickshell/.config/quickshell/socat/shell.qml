@@ -6,7 +6,7 @@ import qs.modules.overlays
 import qs.modules.ipc
 import qs.modules.desktop
 import qs.modules.dock
-import qs.modules.idle
+import qs.modules.daemons
 
 ShellRoot {
     Ipc {}
@@ -22,4 +22,5 @@ ShellRoot {
     NotificationWindow {}
     LockScreen {}
     Idle {}
+    GameWatch {}
 }

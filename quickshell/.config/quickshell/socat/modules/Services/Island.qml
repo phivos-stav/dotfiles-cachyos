@@ -89,7 +89,7 @@ Singleton {
                 app: app,
                 title: title !== "" ? title : app,
                 body: body !== "" ? body : (title !== "" ? app : ""),
-                icon: n.image ? n.image : (n.appIcon ? Quickshell.iconPath(n.appIcon, true) : ""),
+                icon: n.image ? n.image : (n.appIcon ? (n.appIcon.startsWith("/") ? "file://" + n.appIcon : n.appIcon.startsWith("file://") ? n.appIcon : Quickshell.iconPath(n.appIcon, true)) : ""),
                 urgent: n.urgency === NotificationUrgency.Critical
             }
         ]);

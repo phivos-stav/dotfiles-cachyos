@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import Quickshell.Hyprland
 import qs.settings
 
 Singleton {
@@ -14,8 +15,20 @@ Singleton {
     readonly property bool airplane: !Network.wifiEnabled && !Bt.enabled
     readonly property string timerText: Math.floor(timerLeft / 60) + ":" + String(timerLeft % 60).padStart(2, "0")
 
+    // `hyprctl reload` (samsung-res, config edits) drops the game-mode options: put them back
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "configreloaded" && root.gameMode) {
+                game.running = false;
+                game.running = true;
+            }
+        }
+    }
+
     onGameModeChanged: {
-        game.command = ["hyprctl", "--batch", gameMode ? "keyword animations:enabled 0 ; keyword decoration:blur:enabled 0 ; keyword decoration:shadow:enabled 0 ; keyword general:gaps_in 0 ; keyword general:gaps_out 0" : "reload"];
+        // Lua config: `hyprctl keyword` is gone ("unknown request"); eval hl.config instead.
+        game.command = gameMode ? ["hyprctl", "eval", "hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false }, shadow = { enabled = false } }, general = { gaps_in = 0, gaps_out = 0 } })"] : ["hyprctl", "reload"];
         game.running = true;
     }
 

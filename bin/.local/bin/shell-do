@@ -32,6 +32,9 @@ if qs list --all 2>/dev/null | grep -q '/quickshell/socat/shell.qml'; then
 	notif-clear)     exec $S clearNotifs ;;
 	random-wallpaper) exec ~/.local/bin/wallpaper-set --random ;;
 	cycle-output)    exec $S cycleOutput ;;
+	pomodoro)        exec $S togglePomodoro ;;
+	pomodoro-skip)   exec $S skipPomodoro ;;
+	resolution)      exec $S toggleResolution ;;
 	*)               exit 0 ;; # bar, sidebar: socat has none
 	esac
 else
@@ -56,6 +59,8 @@ else
 	next|previous|playPause) exec $C mpris "$a" ;;
 	cycle-output)    exec $C audio cycleOutput ;;
 	brightness)      exec brightnessctl "$@" ;;
+	resolution)      exec ~/.local/bin/samsung-res toggle ;;
+	pomodoro|pomodoro-skip) exit 0 ;; # socat only
 	*)               echo "shell-do: unknown action $a" >&2; exit 1 ;;
 	esac
 fi

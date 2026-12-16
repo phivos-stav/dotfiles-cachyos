@@ -14,6 +14,24 @@ Singleton {
 
     onDndChanged: Island.showToggle("moon", "Do Not Disturb", dnd)
 
+    // Pomodoro focus blocks: Do Not Disturb on, then back to what it was before.
+    property bool pomodoroHeld: false
+    property bool dndBeforePomodoro: false
+    Connections {
+        target: Pomodoro
+        function onFocusModeChanged() {
+            if (Pomodoro.focusMode) {
+                if (!root.pomodoroHeld)
+                    root.dndBeforePomodoro = root.dnd;
+                root.pomodoroHeld = true;
+                root.dnd = true;
+            } else if (root.pomodoroHeld) {
+                root.pomodoroHeld = false;
+                root.dnd = root.dndBeforePomodoro;
+            }
+        }
+    }
+
     NotificationServer {
         id: server
         actionsSupported: true

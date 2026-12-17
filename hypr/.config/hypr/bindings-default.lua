@@ -1,11 +1,11 @@
--- Default keybindings. Shell features call Noctalia (noctalia msg ...) or a
--- plain command.
+-- Default keybindings. Shell features (launcher, panels, notifications, lock,
+-- screenshots) go through shell-do, which sends them to the socat Quickshell.
 --
 -- Personal changes go in bindings.lua, which is loaded after this file.
 -- See every binding with SUPER + K.
 
 local apps = o.apps
-local N = o.noctalia -- "noctalia msg "
+local D = o.bin .. "shell-do "
 
 -------------------------------------------------------------------------------
 -- Applications
@@ -20,8 +20,8 @@ o.bind("SUPER + SHIFT + ALT + B", "Browser (private)", apps.browser .. " --incog
 o.bind("SUPER + SHIFT + N", "Editor", o.launch_terminal(apps.editor))
 o.bind("SUPER + ALT + RETURN", "Tmux", o.launch_terminal("tmux new-session -A -s main"))
 
-o.bind("SUPER + SHIFT + Q", "Calculator", N .. "panel-toggle launcher /calc")
-o.bind("XF86Calculator", "Calculator", N .. "panel-toggle launcher /calc")
+o.bind("SUPER + SHIFT + Q", "Calculator (type >calc)", D .. "launcher")
+o.bind("XF86Calculator", "Calculator (type >calc)", D .. "launcher")
 o.bind("SUPER + SHIFT + M", "Music", o.launch_or_focus("spotify", "spotify-launcher"))
 o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = "^obsidian$" })
 o.bind("SUPER + SHIFT + SLASH", "Passwords", o.launch_or_focus("1password", "1password"))
@@ -42,41 +42,40 @@ o.bind("SUPER + SHIFT + X", "X", { webapp = "https://x.com/" })
 o.bind("SUPER + SHIFT + ALT + X", "X Post", { webapp = "https://x.com/compose/post" })
 
 -------------------------------------------------------------------------------
--- Volume, brightness, media (shown with Noctalia's on-screen display)
+-- Volume, brightness, media (socat shows its on-screen display)
 -------------------------------------------------------------------------------
 
 local media_opts = { locked = true }
 local repeat_opts = { locked = true, repeating = true }
 local kbd = "brightnessctl --device='*::kbd_backlight' "
 
-o.bind("XF86AudioRaiseVolume", "Volume up", N .. "volume-up", repeat_opts)
-o.bind("XF86AudioLowerVolume", "Volume down", N .. "volume-down", repeat_opts)
-o.bind("XF86AudioMute", "Mute", N .. "volume-mute", media_opts)
-o.bind("XF86AudioMicMute", "Mute microphone", N .. "mic-mute", media_opts)
-o.bind("ALT + XF86AudioRaiseVolume", "Volume up precise", N .. "volume-up 1", repeat_opts)
-o.bind("ALT + XF86AudioLowerVolume", "Volume down precise", N .. "volume-down 1", repeat_opts)
+local vol = "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ "
+o.bind("XF86AudioRaiseVolume", "Volume up", vol .. "5%+", repeat_opts)
+o.bind("XF86AudioLowerVolume", "Volume down", vol .. "5%-", repeat_opts)
+o.bind("XF86AudioMute", "Mute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", media_opts)
+o.bind("XF86AudioMicMute", "Mute microphone", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", media_opts)
+o.bind("ALT + XF86AudioRaiseVolume", "Volume up precise", vol .. "1%+", repeat_opts)
+o.bind("ALT + XF86AudioLowerVolume", "Volume down precise", vol .. "1%-", repeat_opts)
 
-o.bind("XF86MonBrightnessUp", "Brightness up", N .. "brightness-up", repeat_opts)
-o.bind("XF86MonBrightnessDown", "Brightness down", N .. "brightness-down", repeat_opts)
-o.bind("SHIFT + XF86MonBrightnessUp", "Brightness maximum", N .. "brightness-set 100", repeat_opts)
-o.bind("SHIFT + XF86MonBrightnessDown", "Brightness minimum", N .. "brightness-set 1", repeat_opts)
-o.bind("ALT + XF86MonBrightnessUp", "Brightness up precise", N .. "brightness-up * 1%", repeat_opts)
-o.bind("ALT + XF86MonBrightnessDown", "Brightness down precise", N .. "brightness-down * 1%", repeat_opts)
+o.bind("XF86MonBrightnessUp", "Brightness up", D .. "brightness -e4 -n2 set 5%+", repeat_opts)
+o.bind("XF86MonBrightnessDown", "Brightness down", D .. "brightness -e4 -n2 set 5%-", repeat_opts)
+o.bind("SHIFT + XF86MonBrightnessUp", "Brightness maximum", D .. "brightness set 100%", repeat_opts)
+o.bind("SHIFT + XF86MonBrightnessDown", "Brightness minimum", D .. "brightness -n2 set 1%", repeat_opts)
+o.bind("ALT + XF86MonBrightnessUp", "Brightness up precise", D .. "brightness -n2 set 1%+", repeat_opts)
+o.bind("ALT + XF86MonBrightnessDown", "Brightness down precise", D .. "brightness -n2 set 1%-", repeat_opts)
 
 o.bind("XF86KbdBrightnessUp", "Keyboard brightness up", kbd .. "set 33%+", repeat_opts)
 o.bind("XF86KbdBrightnessDown", "Keyboard brightness down", kbd .. "set 33%-", repeat_opts)
 o.bind("CTRL + XF86MonBrightnessUp", "Keyboard brightness up", kbd .. "set 33%+", repeat_opts)
 o.bind("CTRL + XF86MonBrightnessDown", "Keyboard brightness down", kbd .. "set 33%-", repeat_opts)
 
-o.bind("XF86AudioNext", "Next track", N .. "media next", media_opts)
-o.bind("ALT + XF86AudioPlay", "Next track", N .. "media next", media_opts)
-o.bind("XF86AudioPause", "Pause", N .. "media toggle", media_opts)
-o.bind("XF86AudioPlay", "Play", N .. "media toggle", media_opts)
-o.bind("XF86AudioPrev", "Previous track", N .. "media previous", media_opts)
-o.bind("ALT + SHIFT + XF86AudioPlay", "Previous track", N .. "media previous", media_opts)
-o.bind("SHIFT + XF86AudioPlay", "Switch media source", N .. "media next-player", media_opts)
-o.bind("SHIFT + XF86AudioPause", "Switch media source", N .. "media next-player", media_opts)
-o.bind("SHIFT + XF86AudioMute", "Switch audio output", N .. "panel-toggle control-center audio", media_opts)
+o.bind("XF86AudioNext", "Next track", D .. "next", media_opts)
+o.bind("ALT + XF86AudioPlay", "Next track", D .. "next", media_opts)
+o.bind("XF86AudioPause", "Pause", D .. "playPause", media_opts)
+o.bind("XF86AudioPlay", "Play", D .. "playPause", media_opts)
+o.bind("XF86AudioPrev", "Previous track", D .. "previous", media_opts)
+o.bind("ALT + SHIFT + XF86AudioPlay", "Previous track", D .. "previous", media_opts)
+o.bind("SHIFT + XF86AudioMute", "Switch audio output", D .. "cycle-output", media_opts)
 o.bind("XF86Eject", "Eject media", "eject", media_opts)
 
 -------------------------------------------------------------------------------
@@ -97,7 +96,7 @@ o.bind("SUPER + A", "Select all", o.send_shortcut_once("CTRL", "A"))
 o.bind("SUPER + C", "Universal copy", universal("CTRL", "C", "CTRL SHIFT", "C"))
 o.bind("SUPER + V", "Universal paste", universal("CTRL", "V", "CTRL SHIFT", "V"))
 o.bind("SUPER + X", "Universal cut", o.send_shortcut_once("CTRL", "X"))
-o.bind("SUPER + CTRL + V", "Clipboard manager", N .. "panel-toggle clipboard")
+o.bind("SUPER + CTRL + V", "Clipboard manager", D .. "clipboard")
 
 -------------------------------------------------------------------------------
 -- Windows
@@ -290,49 +289,55 @@ o.bind("SUPER + M", "Minimize window",
 o.bind("SUPER + ALT + M", "Show minimized windows", hl.dsp.workspace.toggle_special("minimized"))
 
 -------------------------------------------------------------------------------
--- Menus and panels (Noctalia)
+-- Menus and panels (socat)
 -------------------------------------------------------------------------------
 
-o.bind("SUPER + SPACE", "Apps", N .. "panel-toggle launcher")
-o.bind("SUPER + SHIFT + code:201", "App launcher", N .. "panel-toggle launcher")
-o.bind("SUPER + CTRL + E", "Emojis", N .. "panel-toggle launcher /emo")
-o.bind("SUPER + ESCAPE", "Power menu", N .. "panel-toggle session")
-o.bind("XF86PowerOff", "Power menu", N .. "panel-toggle session", { locked = true })
-o.bind("SUPER + CTRL + O", "Quick settings", N .. "panel-toggle control-center")
-o.bind("SUPER + CTRL + H", "Hardware info", N .. "panel-toggle control-center system")
+o.bind("SUPER + SPACE", "Apps", D .. "launcher")
+o.bind("SUPER + SHIFT + code:201", "App launcher", D .. "launcher")
+o.bind("SUPER + ESCAPE", "Power menu", D .. "power")
+o.bind("XF86PowerOff", "Power menu", D .. "power", { locked = true })
 o.bind("SUPER + K", "Keybindings", o.bin .. "keybindings")
-o.bind("SUPER + SHIFT + SPACE", "Toggle top bar", N .. "bar-toggle")
-o.bind("SUPER + CTRL + SPACE", "Background switcher", N .. "panel-toggle wallpaper")
-o.bind("SUPER + CTRL + W", "Background switcher", N .. "panel-toggle wallpaper")
+o.bind("SUPER + CTRL + SPACE", "Wallpaper picker", D .. "wallpaper")
+o.bind("SUPER + CTRL + W", "Wallpaper picker", D .. "wallpaper")
+o.bind("SUPER + CTRL + ALT + SPACE", "Random wallpaper", D .. "random-wallpaper")
 o.bind("SUPER + SHIFT + CTRL + SPACE", "Theme menu", o.bin .. "theme-menu")
 o.bind("SUPER + CTRL + T", "Theme menu", o.bin .. "theme-menu")
-o.bind("SUPER + CTRL + S", "Noctalia settings", N .. "settings-toggle")
+o.bind("SUPER + CTRL + S", "Shell settings", D .. "settings")
 
-o.bind("SUPER + CTRL + A", "Audio", N .. "panel-toggle control-center audio")
-o.bind("SUPER + CTRL + B", "Bluetooth", N .. "panel-toggle control-center bluetooth")
-o.bind("SUPER + CTRL + D", "Display", N .. "panel-toggle control-center monitor")
-o.bind("SUPER + CTRL + ALT + D", "Calendar", N .. "panel-toggle control-center calendar")
-o.bind("SUPER + CTRL + N", "Network", N .. "panel-toggle control-center network")
-o.bind("SUPER + CTRL + P", "Power", N .. "panel-toggle control-center power")
-o.bind("SUPER + CTRL + ALT + W", "Weather", N .. "panel-toggle control-center weather")
+-- Quick settings and dashboard (socat's control panel)
+for _, b in ipairs({
+  { "SUPER + CTRL + O", "Quick settings" },
+  { "SUPER + CTRL + A", "Audio" },
+  { "SUPER + CTRL + B", "Bluetooth" },
+  { "SUPER + CTRL + N", "Network" },
+  { "SUPER + CTRL + D", "Display" },
+  { "SUPER + CTRL + P", "Power" },
+  { "SUPER + CTRL + H", "Dashboard (system)" },
+  { "SUPER + CTRL + ALT + D", "Dashboard (calendar)" },
+  { "SUPER + CTRL + ALT + W", "Dashboard (weather)" },
+  { "SUPER + CTRL + ALT + B", "Dashboard (battery)" },
+}) do
+  o.bind(b[1], b[2], D .. "utilities")
+end
 
 -- Notifications
-o.bind("SUPER + comma", "Open last notification", N .. "notification-invoke-latest")
-o.bind("SUPER + SHIFT + comma", "Dismiss all notifications", N .. "notification-clear-active")
-o.bind("SUPER + ALT + comma", "Dismiss notifications", N .. "notification-clear-active")
-o.bind("SUPER + CTRL + comma", "Notification center", N .. "panel-toggle control-center notifications")
-o.bind("SUPER + SHIFT + ALT + comma", "Notification history", N .. "panel-toggle control-center notifications")
-o.bind("SUPER + CTRL + ALT + comma", "Toggle do not disturb", N .. "notification-dnd-toggle")
+o.bind("SUPER + SHIFT + comma", "Dismiss all notifications", D .. "notif-clear")
+o.bind("SUPER + ALT + comma", "Dismiss notifications", D .. "notif-clear")
+o.bind("SUPER + CTRL + ALT + comma", "Toggle do not disturb", D .. "dnd")
+
+-- Focus timer (Pomodoro: 25/5, Do Not Disturb while focusing) and Odyssey resolution
+o.bind("SUPER + CTRL + ALT + P", "Pomodoro start/stop", D .. "pomodoro")
+o.bind("SUPER + CTRL + ALT + SHIFT + P", "Pomodoro skip to next block", D .. "pomodoro-skip")
+o.bind("SUPER + CTRL + ALT + R", "Odyssey 1080p/1440p", D .. "resolution")
 
 o.bind("SUPER + CTRL + ALT + T", "Show time", "notify-send -u low \"$(date +'%A %H:%M  —  %d %B %Y')\"")
-o.bind("SUPER + CTRL + ALT + B", "Show battery remaining", N .. "panel-toggle control-center power")
 
 -------------------------------------------------------------------------------
 -- System
 -------------------------------------------------------------------------------
 
-o.bind("SUPER + CTRL + L", "Lock system", N .. "session lock")
-o.bind("SUPER + CTRL + I", "Toggle locking on idle (caffeine)", N .. "caffeine-toggle")
+o.bind("SUPER + CTRL + L", "Lock system", o.lock_cmd)
+o.bind("SUPER + CTRL + I", "Toggle locking on idle (caffeine)", D .. "caffeine")
 o.bind("SUPER + I", "Switch keyboard layout", "hyprctl switchxkblayout all next")
 o.bind("SUPER + SHIFT + I", "Switch keyboard layout back", "hyprctl switchxkblayout all prev")
 
@@ -355,10 +360,10 @@ end, { locked = true })
 -- Screenshots and capture
 -------------------------------------------------------------------------------
 
-o.bind("PRINT", "Screenshot", N .. "screenshot-region")
-o.bind("SUPER + CTRL + ALT + C", "Screenshot", N .. "screenshot-region")
-o.bind("SHIFT + PRINT", "Screenshot (whole screen)", N .. "screenshot-fullscreen")
-o.bind("SUPER + CTRL + C", "Screenshot window", N .. "screenshot-window")
+o.bind("PRINT", "Screenshot", D .. "screenshot")
+o.bind("SUPER + CTRL + ALT + C", "Screenshot", D .. "screenshot")
+o.bind("SHIFT + PRINT", "Screenshot (whole screen)", D .. "screenshot-full")
+o.bind("SUPER + CTRL + C", "Screenshot window", D .. "screenshot-window")
 o.bind("SUPER + PRINT", "Color picker", "pkill hyprpicker || hyprpicker -a")
 o.bind("SUPER + CTRL + PRINT", "Extract text (OCR) from screenshot",
   [[grim -g "$(slurp)" - | tesseract - - 2>/dev/null | wl-copy && notify-send -u low "Text copied to clipboard"]])

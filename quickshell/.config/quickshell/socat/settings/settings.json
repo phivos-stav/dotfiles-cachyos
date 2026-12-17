@@ -2,7 +2,7 @@
     "appearance": {
         "accent": "base0D",
         "controlStyle": "classic",
-        "currentTheme": "base16-caelestia-dynamic.json",
+        "currentTheme": "base16-dynamic.json",
         "font": "Inter",
         "fontScale": 1,
         "fontSize": 14,
@@ -56,7 +56,7 @@
     },
     "wallpaper": {
         "wallDir": "/home/phivoss/Pictures/Wallpapers",
-        "wallpaper": "/home/phivoss/Pictures/Wallpapers/Industrial.png"
+        "wallpaper": "/home/phivoss/Projects/Wallpapers/Industrial.png"
     },
     "widgets": {
         "calendar": false,

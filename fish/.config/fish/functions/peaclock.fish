@@ -1,4 +1,4 @@
-function peaclock --description 'peaclock as a desktop widget (below all windows), Noctalia-themed'
+function peaclock --description 'peaclock as a desktop widget (below all windows), wallpaper-themed'
     # Under Hyprland, run in a kitty panel on the layer-shell "bottom" layer:
     # above the wallpaper, below every normal window. Click it to focus,
     # middle-click to close. SUPER + ALT + W toggles drag/close edit mode

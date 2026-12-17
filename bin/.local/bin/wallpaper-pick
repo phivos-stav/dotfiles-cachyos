@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Pick a wallpaper with thumbnails (rofi) and hand it to Caelestia, which
-# recolours the shell and every themed app. Replaces Noctalia's wallpaper panel.
+# Pick a wallpaper with thumbnails (rofi) and set it with wallpaper-set, which
+# recolours the shell and every themed app.
 set -euo pipefail
-dir="${CAELESTIA_WALLPAPERS_DIR:-$HOME/Pictures/Wallpapers}"
+dir="${WALLPAPERS_DIR:-$HOME/Pictures/Wallpapers}"
 choice=$(find -L "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.gif' \) -printf '%f\n' \
   | sort | while read -r f; do printf '%s\0icon\x1f%s\n' "$f" "$dir/$f"; done \
   | rofi -dmenu -i -show-icons -p "Wallpaper" -theme-str 'element-icon { size: 6em; } listview { lines: 6; }' || true)

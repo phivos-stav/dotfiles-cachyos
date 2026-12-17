@@ -38,15 +38,14 @@ Singleton {
         lockRequested();
     }
 
-    // Show the picture here, and let `caelestia wallpaper -f` pick colours from it: its
-    // postHook (caelestia-theming/render.py) themes the apps and writes socat's
-    // base16-caelestia-dynamic scheme.
+    // Show the picture here, and let theme-apply pick colours from it (matugen): it
+    // themes the apps and writes socat's base16-dynamic scheme.
     function setWallpaper(path: string): void {
         if (path === "")
             return;
         Config.cfg.wallpaper.wallpaper = path;
         Config.save();
-        Quickshell.execDetached(["caelestia", "wallpaper", "-f", path]);
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/theme-apply", path]);
     }
 
     function toggleAirplane() {

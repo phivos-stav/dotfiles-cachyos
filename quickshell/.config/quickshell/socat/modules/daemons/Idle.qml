@@ -4,7 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.modules.Services
 
-// Idle lock + screen off (Caelestia did this with its IdleMonitors; socat had none).
+// Idle lock + screen off.
 // Paused while media plays. Caffeine and game mode hold a Wayland idle inhibitor
 // (Bar.qml), which these monitors respect, as do fullscreen videos in browsers.
 Scope {

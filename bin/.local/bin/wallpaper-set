@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Set the wallpaper through whichever shell is running: socat (its setWallpaper IPC)
-# or Caelestia. Both then run `caelestia wallpaper -f`, which recolours everything.
-# Calling the CLI alone updates the colours but the shell keeps the old picture.
+# Set the wallpaper: socat shows it (its setWallpaper IPC) and runs theme-apply, which
+# picks colours from it with matugen and recolours every themed app.
+# Without socat running, only the colours change.
 #   wallpaper-set <file>      wallpaper-set --random
 set -euo pipefail
-dir="${CAELESTIA_WALLPAPERS_DIR:-$HOME/Pictures/Wallpapers}"
+dir="${WALLPAPERS_DIR:-$HOME/Pictures/Wallpapers}"
 if [[ ${1:-} == --random ]]; then
-  cur=$(cat "$HOME/.local/state/caelestia/wallpaper/path.txt" 2>/dev/null || true)
+  cur=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["wallpaper"])' \
+    "${XDG_STATE_HOME:-$HOME/.local/state}/theming/scheme.json" 2>/dev/null || true)
   mapfile -t walls < <(find -L "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) ! -path "$cur")
   (( ${#walls[@]} )) || exit 1
   set -- "${walls[RANDOM % ${#walls[@]}]}"
@@ -15,6 +16,6 @@ wall=$(readlink -f "$1")
 [[ -f $wall ]] || { echo "wallpaper-set: no such file: $1" >&2; exit 1; }
 if qs list --all 2>/dev/null | grep -q '/quickshell/socat/shell.qml'; then
   qs -c socat ipc call config setWallpaper "$wall"
-elif ! caelestia shell wallpaper set "$wall" 2>/dev/null; then
-  caelestia wallpaper -f "$wall"   # shell not running
+else
+  exec "$HOME/.local/bin/theme-apply" "$wall"
 fi

@@ -8,16 +8,7 @@ o = {}
 o.apps = apps
 o.home = os.getenv("HOME") or "~"
 o.bin = o.home .. "/.local/bin/"   -- helper scripts installed by install.sh
-o.noctalia = "noctalia msg "       -- Noctalia IPC prefix
-
--- Which desktop shell to run: "caelestia" or "noctalia".
--- Change it, then log out and back in. caelestia.lua holds the Caelestia binds.
-o.shell = "caelestia"
--- With o.shell = "caelestia": which Quickshell desktop to start at login.
--- "socat" = the Dynamic Island shell in ~/.config/quickshell/socat, "caelestia" = Caelestia's own.
--- Keybinds follow whichever one is running (~/.local/bin/shell-do), so either works.
-o.desktop = "socat"
-o.lock_cmd = o.shell == "caelestia" and (o.bin .. "shell-do lock") or (o.noctalia .. "session lock")
+o.lock_cmd = o.bin .. "shell-do lock"   -- socat's lock screen
 
 function o.quote(value)
   return "'" .. tostring(value):gsub("'", "'\\''") .. "'"

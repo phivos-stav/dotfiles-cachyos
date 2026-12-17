@@ -46,7 +46,7 @@ export EDITOR=nvim
 export VISUAL=nvim
 export ANI_CLI_PLAYER=mpv  # ani-cli video player (mpv + uosc)
 
-# fastfetch logo: random gen 1-3 Pokemon matching the Caelestia scheme (pokemon-logo)
+# fastfetch logo: random gen 1-3 Pokemon matching the wallpaper palette (pokemon-logo)
 fastfetch() {
   local logo
   # Plain `fastfetch` in kitty: animated sprite drawn by kitty itself, behind a placeholder

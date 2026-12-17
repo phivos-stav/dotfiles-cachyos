@@ -1,15 +1,15 @@
--- Double-click the bare desktop (wallpaper) to open Noctalia's wallpaper switcher.
+-- Double-click the bare desktop (wallpaper) to open the wallpaper picker.
 --
 -- Hyprland has no "clicked the background" event, so this listens to every
 -- left click without consuming it (apps still receive their clicks) and only
 -- reacts when the cursor is over nothing but the wallpaper: no window, bar,
--- desktop widget or open Noctalia panel. Two such clicks within WINDOW_MS and
+-- desktop widget or open shell panel. Two such clicks within WINDOW_MS and
 -- MAX_DIST px of each other count as a double-click.
 
 local WINDOW_MS = 400
 local MAX_DIST = 12
--- Wallpaper picker: Caelestia (rofi picker) or Noctalia, per o.shell in lib.lua.
-local ACTION = o.shell == "caelestia" and (o.bin .. "shell-do wallpaper") or "noctalia msg panel-toggle wallpaper"
+-- Wallpaper picker (socat's).
+local ACTION = o.bin .. "shell-do wallpaper"
 
 local function xy(v)
   if type(v) ~= "table" then return nil end

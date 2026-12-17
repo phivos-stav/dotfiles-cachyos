@@ -3,7 +3,7 @@
 -- Add a new binding:
 --   o.bind("SUPER + SHIFT + R", "SSH", "kitty -e ssh your-server")
 -- Replace an existing one (removes whatever was on that key first):
---   o.rebind("SUPER + SPACE", "Launcher", "noctalia msg panel-toggle launcher")
+--   o.rebind("SUPER + SPACE", "Launcher", "rofi -show drun")
 -- Remove one:
 --   o.unbind("SUPER + SHIFT + B")
 
@@ -22,9 +22,9 @@ o.bind("SUPER + Z", "Universal select line", function()
 end)
 
 -- Media controls on plain F6/F7/F8.
-o.bind("F6", "Previous track", o.noctalia .. "media previous", { locked = true })
-o.bind("F7", "Play/pause", o.noctalia .. "media toggle", { locked = true })
-o.bind("F8", "Next track", o.noctalia .. "media next", { locked = true })
+o.bind("F6", "Previous track", o.bin .. "shell-do previous", { locked = true })
+o.bind("F7", "Play/pause", o.bin .. "shell-do playPause", { locked = true })
+o.bind("F8", "Next track", o.bin .. "shell-do next", { locked = true })
 
 -- Blackboard web app
 o.rebind("SUPER + SHIFT + B", "Blackboard", { webapp = "https://virtualcampus.euc.ac.cy/ultra/course" })
@@ -41,8 +41,6 @@ o.rebind("SUPER + SHIFT + L", "Anker Launcher", {
 	focus = "anker-launcher",
 })
 
--- Rofi launcher (Noctalia's launcher is still on SUPER + ALT + SPACE)
-
 -- Synced Spotify lyrics (sptlrx) in a floating terminal; press again to close it.
 -- (Replaces Google Maps on this key.)
 o.rebind("SUPER + SHIFT + S", "Lyrics", function()
@@ -57,14 +55,14 @@ end)
 
 -- Print Screen substitute for external keyboards without a PRINT key.
 -- (Replaces "Pseudo window" on this key.)
-o.rebind("SUPER + P", "Screenshot", o.noctalia .. "screenshot-region")
+o.rebind("SUPER + P", "Screenshot", o.bin .. "shell-do screenshot")
 
 -- Desktop widgets (fum, peaclock): SUPER + ALT + W toggles drag/close edit mode.
 -- Logic lives in desktop-widgets.lua.
 o.bind("SUPER + ALT + W", "Edit desktop widgets", require("desktop-widgets").toggle)
 
 -- Wallpaper picker (same as SUPER + CTRL + W)
-o.bind("SUPER + SHIFT + W", "Wallpaper picker", o.noctalia .. "panel-toggle wallpaper")
+o.rebind("SUPER + SHIFT + W", "Wallpaper picker", o.bin .. "shell-do wallpaper")
 
 -- SUPER + SHIFT + LEFT/RIGHT: swap with the neighbouring window as before, but if the
 -- window is already at the edge of its monitor and the monitor on that side is

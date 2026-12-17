@@ -1,5 +1,0 @@
-# mpv (uosc UI) follows the Noctalia palette. mpv.conf includes the rendered file;
-# colors apply to newly opened mpv windows.
-[theme.templates.user.mpv]
-input_path = "/home/phivoss/.local/share/noctalia/mpv/uosc.tmpl"
-output_path = "/home/phivoss/.cache/noctalia/mpv-uosc.conf"

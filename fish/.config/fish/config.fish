@@ -2,7 +2,7 @@ source /usr/share/cachyos-fish-config/cachyos-config.fish
 
 # --- Per-wallpaper prompt + greeting ------------------------------------------
 # Symbol, colors and quotes come from the wallthemes kit, regenerated on every
-# wallpaper/palette change: ~/.local/share/noctalia/wallthemes (quotes/*.txt,
+# wallpaper/palette change: ~/.local/share/wallthemes (quotes/*.txt,
 # FAMILIES in apply.py). Fallback below = the original Berserk look.
 set -g pure_symbol_prompt "⚔"
 set -g pure_color_prompt_on_success "c3003c"
@@ -10,7 +10,7 @@ set -g pure_color_prompt_on_error "ff0040"
 set -g wallthemes_quote_color "c3003c"
 set -g wallthemes_quotes "Struggle."
 
-set -g __wallthemes_prompt ~/.cache/noctalia/wallthemes/prompt.fish
+set -g __wallthemes_prompt ~/.cache/theming/wallthemes/prompt.fish
 set -g __wallthemes_mtime 0
 function __wallthemes_sync --on-event fish_prompt
     set -l m (path mtime -- $__wallthemes_prompt 2>/dev/null); or return
@@ -20,7 +20,7 @@ function __wallthemes_sync --on-event fish_prompt
 end
 __wallthemes_sync
 
-# fastfetch logo: random gen 1-3 Pokemon matching the Caelestia scheme (pokemon-logo).
+# fastfetch logo: random gen 1-3 Pokemon matching the wallpaper palette (pokemon-logo).
 # A --logo given on the command line still wins, since later options override.
 function fastfetch --wraps fastfetch
     # Plain `fastfetch` in kitty: animated sprite drawn by kitty itself, behind a placeholder

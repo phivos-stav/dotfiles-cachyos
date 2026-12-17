@@ -2,12 +2,12 @@
 -- A crimson -> dried blood -> black gradient on the focused
 -- window. Unfocused windows get dull iron grey.
 --
--- Colors come from the current Noctalia palette (noctalia.lua), so the border
+-- Colors come from the wallpaper palette (colors.lua), so the border
 -- follows your theme when you switch wallpapers. Loaded after
--- require("noctalia").apply_theme() in hyprland.lua so it wins over it.
+-- require("colors").apply_theme() in hyprland.lua so it wins over it.
 -- Remove that require("berserk") line to go back to the plain theme borders.
 
-local palette = require("noctalia").colors
+local palette = require("colors").colors
 
 -- "rgb(c3003c)" -> r, g, b
 local function rgb(color)

@@ -14,7 +14,7 @@
 --   workspaces.lua        workspace rules
 --   autostart.lua         programs started with Hyprland
 --   hyprland-gui.lua      settings saved by HyprMod
---   noctalia.lua          colors written by Noctalia (don't edit)
+--   colors.lua            colors written by theme-apply (don't edit)
 
 require("lib")
 
@@ -28,7 +28,6 @@ require("autostart")
 
 require("bindings-default")
 require("bindings")
-if o.shell == "caelestia" then require("caelestia") end
 require("desktop-doubleclick")
 
 -- HyprMod managed settings
@@ -37,11 +36,10 @@ require("hyprland-gui")
 -- Cheat sheet for SUPER + K.
 o.write_keybindings()
 
--- Border and group colors from the current Noctalia palette (noctalia.lua is
--- rewritten by Noctalia whenever the theme changes). Kept last so the theme
--- wins over the colors in looknfeel.lua.
--- For Noctalia Color templates
-require("noctalia").apply_theme()
+-- Border and group colors from the wallpaper palette (colors.lua is rewritten
+-- by theme-apply whenever the wallpaper changes). Kept last so the theme wins
+-- over the colors in looknfeel.lua.
+require("colors").apply_theme()
 
--- Berserk glowing borders (built from the Noctalia colors above).
+-- Berserk glowing borders (built from the colors above).
 require("berserk")

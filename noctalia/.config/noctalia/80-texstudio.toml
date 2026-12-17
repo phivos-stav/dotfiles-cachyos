@@ -1,7 +1,0 @@
-# TeXstudio follows the Noctalia palette: qt6ct color scheme + editor syntax colors.
-# Editor colors land in texstudio.ini only while TeXstudio is closed;
-# ~/.local/bin/texstudio re-applies them before every launch.
-[theme.templates.user.texstudio]
-input_path = "/home/phivoss/.local/share/noctalia/texstudio/colors.tmpl"
-output_path = "/home/phivoss/.cache/noctalia/texstudio-colors"
-post_hook = "python3 /home/phivoss/.local/share/noctalia/texstudio/apply.py"

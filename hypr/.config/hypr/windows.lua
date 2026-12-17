@@ -35,8 +35,6 @@ o.window({
   title = "^(Open.*Files?|Open [F|f]older.*|Save.*Files?|Save.*As|Save|All Files|.*wants to [open|save].*|[C|c]hoose.*)",
 }, { tag = "+floating-window" })
 
--- Noctalia's settings window.
-o.window("dev.noctalia.Noctalia", { float = true, size = { 1080, 920 } })
 
 -- Popped-out windows (SUPER + O).
 o.window({ tag = "pop" }, { rounding = 8 })

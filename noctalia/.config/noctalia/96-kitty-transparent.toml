@@ -1,5 +1,0 @@
-# kitty: make palette color0 backgrounds see-through (cmatrix etc.), tracking the palette.
-[theme.templates.user.kitty-transparent]
-input_path = "/home/phivoss/.local/share/noctalia/kitty-transparent/transparent.conf.tmpl"
-output_path = "/home/phivoss/.config/kitty/themes/transparent.conf"
-post_hook = "pkill -USR1 kitty"

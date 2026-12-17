@@ -1,5 +1,5 @@
 -- Look and feel: defaults. Your HyprMod settings (hyprland-gui.lua)
--- and the Noctalia theme colors are applied after this file and override it.
+-- and the wallpaper theme colors (colors.lua) are applied after this file and override it.
 -- https://wiki.hypr.land/configuring/core/config-options/
 
 local active_border_color = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 }
@@ -113,22 +113,4 @@ hl.config({
   binds = {
     hide_special_on_workspace_change = true,
   },
-})
-
--- Noctalia: let it animate its own panels, and blur them.
--- https://docs.noctalia.dev/noctalia/compositor-settings/hyprland/
-local noctalia_layers = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$"
-
-hl.layer_rule({
-  name = "noctalia-no-anim",
-  match = { namespace = noctalia_layers },
-  no_anim = true,
-})
-
-hl.layer_rule({
-  name = "noctalia-blur",
-  match = { namespace = noctalia_layers },
-  ignore_alpha = 0.5,
-  blur = true,
-  blur_popups = true,
 })

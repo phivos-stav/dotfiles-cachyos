@@ -1,4 +1,0 @@
-# peaclock follows the Noctalia palette (applies on next launch).
-[theme.templates.user.peaclock]
-input_path = "/home/phivoss/.local/share/noctalia/peaclock/config.tmpl"
-output_path = "/home/phivoss/.config/peaclock/config"

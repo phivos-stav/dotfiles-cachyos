@@ -1,14 +1,14 @@
--- Hyprland config for plain Arch, migrated from Omarchy.
+-- Hyprland config for plain Arch.
 -- https://wiki.hypr.land/configuring/
 --
 -- Layout of this folder:
 --   apps.lua              your default terminal, browser, editor, launcher
 --   lib.lua               small helpers (the `o.*` functions)
 --   envs.lua              environment variables
---   looknfeel.lua         gaps, borders, animations (Omarchy's defaults)
+--   looknfeel.lua         gaps, borders, animations
 --   input.lua             keyboard, mouse, touchpad
 --   windows.lua           window rules
---   bindings-default.lua  Omarchy's default keybindings, ported
+--   bindings-default.lua  default keybindings
 --   bindings.lua          your personal keybindings (loaded last, so they win)
 --   monitors.lua          monitor layout
 --   workspaces.lua        workspace rules

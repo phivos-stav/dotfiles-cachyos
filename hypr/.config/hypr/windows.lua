@@ -1,4 +1,4 @@
--- Window rules (Omarchy's useful defaults).
+-- Window rules.
 -- https://wiki.hypr.land/configuring/core/rules/
 
 -- Ignore maximize requests from apps.

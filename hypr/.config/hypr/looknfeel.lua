@@ -1,4 +1,4 @@
--- Look and feel: Omarchy's defaults. Your HyprMod settings (hyprland-gui.lua)
+-- Look and feel: defaults. Your HyprMod settings (hyprland-gui.lua)
 -- and the Noctalia theme colors are applied after this file and override it.
 -- https://wiki.hypr.land/configuring/core/config-options/
 
@@ -115,7 +115,7 @@ hl.config({
   },
 })
 
--- Noctalia: let it animate its own panels, and blur them like Omarchy's bar.
+-- Noctalia: let it animate its own panels, and blur them.
 -- https://docs.noctalia.dev/noctalia/compositor-settings/hyprland/
 local noctalia_layers = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$"
 

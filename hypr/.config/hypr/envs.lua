@@ -1,4 +1,4 @@
--- Environment variables (Omarchy's defaults, minus its own paths).
+-- Environment variables.
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")

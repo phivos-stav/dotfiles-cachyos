@@ -1,4 +1,4 @@
-# Your Noctalia settings from Omarchy (bar, desktop widgets, lock screen, fonts).
+# Your Noctalia settings (bar, desktop widgets, lock screen, fonts).
 # install.sh replaces /home/phivoss with your home folder.
 # Changes you make in Noctalia's settings window are saved to
 # ~/.local/state/noctalia/settings.toml and override this file.
@@ -165,8 +165,8 @@ show_weather = true
 [shell]
 font_family = "Iosevka Nerd Font Mono"
 
-# Your current look: the "Garnet" community palette. Picking one of your
-# Omarchy themes (SUPER + CTRL + T) overrides this.
+# Your current look: the "Garnet" community palette. Picking a theme
+# with SUPER + CTRL + T overrides this.
 [theme]
 builtin = "Noctalia"
 community_palette = "Garnet"

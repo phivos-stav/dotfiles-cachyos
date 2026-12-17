@@ -1,6 +1,5 @@
--- Small helper library that replaces the parts of Omarchy's `o.*` helpers
--- this config uses. It is exposed as the global `o`, so bindings written in
--- the Omarchy style (o.bind, o.rebind, o.window, o.launch_on_start) keep working.
+-- Small helper library, exposed as the global `o`, for writing bindings and
+-- rules (o.bind, o.rebind, o.window, o.launch_on_start).
 
 local apps = require("apps")
 
@@ -65,7 +64,7 @@ end
 -------------------------------------------------------------------------------
 
 -- A command that starts in the working directory of the focused terminal
--- (like Omarchy's SUPER + RETURN), or in $HOME otherwise.
+-- (as SUPER + RETURN does), or in $HOME otherwise.
 local function in_terminal_cwd(command)
   local window = hl.get_active_window()
   if window and window.pid and o.has_tag(window, "terminal") then
@@ -124,7 +123,7 @@ end
 -- Binding
 -------------------------------------------------------------------------------
 
--- Turn the Omarchy-style action shorthands into something hl.bind accepts:
+-- Turn the action shorthands into something hl.bind accepts:
 --   "some command"                    run a shell command
 --   function() ... end                run Lua
 --   { webapp = url, focus = bool }    open a web app

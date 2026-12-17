@@ -1,9 +1,5 @@
--- Omarchy's default keybindings, ported to plain Arch.
---
--- Same keys as on Omarchy. Where a binding used one of Omarchy's own scripts
--- or its shell, it now calls the matching Noctalia feature (noctalia msg ...)
--- or a plain command. Bindings for Omarchy-only features (dictation, reminders,
--- agents, Herdr, Omawrite, transcoding, screen recording) are not carried over.
+-- Default keybindings. Shell features call Noctalia (noctalia msg ...) or a
+-- plain command.
 --
 -- Personal changes go in bindings.lua, which is loaded after this file.
 -- See every binding with SUPER + K.
@@ -295,7 +291,7 @@ o.bind("SUPER + M", "Minimize window",
 o.bind("SUPER + ALT + M", "Show minimized windows", hl.dsp.workspace.toggle_special("minimized"))
 
 -------------------------------------------------------------------------------
--- Menus and panels (Omarchy menu -> Noctalia)
+-- Menus and panels (Noctalia)
 -------------------------------------------------------------------------------
 
 o.bind("SUPER + SPACE", "Apps", N .. "panel-toggle launcher")

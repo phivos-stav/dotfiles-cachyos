@@ -31,9 +31,15 @@
         "showLauncher": true,
         "showTrash": true
     },
+    "game": {
+        "auto": true,
+        "autoRes": true,
+        "classes": "^steam_app_|^gamescope$|\\.exe$|^minecraft|^lutris-game"
+    },
     "island": {
         "activities": true,
         "banners": true,
+        "lyrics": true,
         "openOn": "hover"
     },
     "launcher": {
@@ -41,9 +47,16 @@
         "maxRows": 5,
         "terminal": "kitty"
     },
+    "pomodoro": {
+        "dnd": true,
+        "focus": 25,
+        "longBreak": 15,
+        "rounds": 4,
+        "shortBreak": 5
+    },
     "wallpaper": {
         "wallDir": "/home/phivoss/Pictures/Wallpapers",
-        "wallpaper": "/home/phivoss/Projects/Wallpapers/Industrial.png"
+        "wallpaper": "/home/phivoss/Pictures/Wallpapers/Industrial.png"
     },
     "widgets": {
         "calendar": false,

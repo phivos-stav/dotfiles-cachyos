@@ -28,6 +28,7 @@ require("autostart")
 
 require("bindings-default")
 require("bindings")
+if o.shell == "caelestia" then require("caelestia") end
 require("desktop-doubleclick")
 
 -- HyprMod managed settings

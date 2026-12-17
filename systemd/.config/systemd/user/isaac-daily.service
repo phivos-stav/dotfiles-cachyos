@@ -1,0 +1,6 @@
+[Unit]
+Description=Reminder: Isaac daily run
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/notify-send -u critical -a "Reminder" -i applications-games "Isaac daily run" "Time for today's daily run!"

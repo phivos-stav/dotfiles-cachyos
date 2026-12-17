@@ -14,3 +14,6 @@ vim.keymap.set("n", "<F5>", function()
     "_", file, out,
   }, { win = { position = "float" } })
 end, { desc = "Compile & Run C++" })
+
+-- SUPER+C (Hyprland -> Ctrl+Shift+C) copies the visual selection to the system clipboard
+vim.keymap.set("v", "<C-S-c>", '"+y', { desc = "Copy to system clipboard" })

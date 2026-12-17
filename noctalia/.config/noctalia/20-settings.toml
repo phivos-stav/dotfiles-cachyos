@@ -12,13 +12,13 @@ capsule_thickness = 0.75
 center = ["clock", "media"]
 compositor_blur = false
 concave_edge_corners = false
-end = ["wallpaper", "notifications", "network", "bluetooth", "airpods", "volume", "battery", "session"]
+end = ["wallpaper", "notifications", "net_pulse", "bluetooth", "airpods", "volume", "battery", "session"]
 font_family = "Iosevka Nerd Font Mono"
 font_weight = 600
 margin_ends = 0
 radius = 13
 radius_top_left = 14
-start = ["launcher", "workspaces", "active_window"]
+start = ["launcher", "workspaces", "clean_window"]
 
 [desktop_widgets]
 schema_version = 2
@@ -196,3 +196,17 @@ show_label = false
 [widget.airpods]
 type = "harveywuk/airpods:airpods"
 hide_when_disconnected = true
+
+# Active window without the app-name suffix (local plugin in ~/.local/share/noctalia/plugins/clean-window)
+[widget.clean_window]
+type = "phivoss/clean-window:clean-window"
+
+# Network indicator: accent-coloured glyph + live traffic sparkline (local plugin ~/.local/share/noctalia/plugins/net-pulse)
+[widget.net_pulse]
+type = "phivoss/net-pulse:net-pulse"
+
+# To-do checklist (community plugin nightwatch75/todo); tasks in ~/Documents/Todo/todo.json
+[widget.todo]
+type = "nightwatch75/todo:todo"
+count_mode = "pending"
+show_label = false

@@ -55,3 +55,19 @@ o.window({ tag = "pip" }, {
 -- Light transparency for terminals and the file manager (SUPER + BACKSPACE toggles it per window).
 o.window({ tag = "terminal" }, { opacity = "0.985 0.96" })
 o.window("org.gnome.Nautilus", { opacity = "0.985 0.96" })
+
+-- Zathura (PDF/manga reader): always open fullscreen.
+o.window("org.pwmt.zathura", { fullscreen = true })
+
+-- Lyrics window (SUPER + SHIFT + S): small, floating, top-right, on every workspace.
+o.window("TUI.lyrics", {
+  float = true,
+  pin = true,
+  size = { 520, 360 },
+  move = { "(monitor_w-window_w-40)", "(monitor_h*0.06)" },
+})
+
+-- fum (Spotify TUI) and peaclock run as kitty panels on the layer-shell
+-- "bottom" layer (below all windows), not as windows, so no rules apply here.
+-- Size/default position live in the fish wrappers ~/.config/fish/functions/{fum,peaclock}.fish;
+-- SUPER + ALT + W (bindings.lua) toggles them into draggable/closable windows.

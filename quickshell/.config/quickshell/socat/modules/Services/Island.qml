@@ -72,7 +72,8 @@ Singleton {
         openTimer.stop();
         closeTimer.stop();
         open = false;
-        hoverBlock = true;
+        // only if the pointer is on it: otherwise there's no leave event to lift the block
+        hoverBlock = barHover;
         unblockTimer.stop();
     }
 

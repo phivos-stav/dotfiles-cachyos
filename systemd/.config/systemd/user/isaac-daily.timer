@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily 10PM reminder for Isaac daily run
+
+[Timer]
+OnCalendar=*-*-* 22:00:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target

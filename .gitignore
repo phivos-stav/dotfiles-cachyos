@@ -6,3 +6,4 @@ __pycache__/
 quickshell/.config/quickshell/socat/settings/launcher-history.json
 quickshell/.config/quickshell/socat/settings/discord-seen.json
 quickshell/.config/quickshell/socat/settings/discord.token
+*.pre-*

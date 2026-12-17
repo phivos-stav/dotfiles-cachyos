@@ -8,7 +8,8 @@
 
 local WINDOW_MS = 400
 local MAX_DIST = 12
-local ACTION = "noctalia msg panel-toggle wallpaper"
+-- Wallpaper picker: Caelestia (rofi picker) or Noctalia, per o.shell in lib.lua.
+local ACTION = o.shell == "caelestia" and (o.bin .. "shell-do wallpaper") or "noctalia msg panel-toggle wallpaper"
 
 local function xy(v)
   if type(v) ~= "table" then return nil end

@@ -2,32 +2,32 @@
 
 -- Settings
 hl.config({
-    decoration = {
-        active_opacity = 0.9,
-        blur = {
-            enabled = true,
-            size = 7,
-        },
-        inactive_opacity = 0.8,
-        rounding = 11,
-    },
-    general = {
-        gaps_in = 4,
-        gaps_out = 2,
-        resize_on_border = true,
-    },
-    input = {
-        accel_profile = "flat",
-        touchpad = {
-            natural_scroll = true,
-        },
-    },
+	decoration = {
+		active_opacity = 0.9,
+		blur = {
+			enabled = true,
+			size = 7,
+		},
+		inactive_opacity = 0.8,
+		rounding = 11,
+	},
+	general = {
+		gaps_in = 4,
+		gaps_out = { top = 15, right = 20, bottom = 20, left = 20 },
+		resize_on_border = true,
+	},
+	input = {
+		accel_profile = "flat",
+		touchpad = {
+			natural_scroll = true,
+		},
+	},
 })
 
 -- Animations
 hl.animation({
-    leaf = "workspaces",
-    enabled = true,
-    speed = 1.0,
-    bezier = "default",
+	leaf = "workspaces",
+	enabled = true,
+	speed = 3.5,
+	bezier = "default",
 })

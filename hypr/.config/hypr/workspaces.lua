@@ -7,3 +7,7 @@ local LENOVO = "desc:Lenovo Group Limited LEN T27i-10 V5MY5537"
 
 hl.workspace_rule({ workspace = "1", monitor = SAMSUNG, default = true })
 hl.workspace_rule({ workspace = "2", monitor = LENOVO, default = true })
+
+-- Laptop panel: tighter outer gaps than the global 15/20 (in hyprland-gui.lua),
+-- which waste too much of the small 1536x864 logical screen.
+hl.workspace_rule({ workspace = "m[eDP-1]", gaps_out = 5 })

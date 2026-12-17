@@ -6,7 +6,7 @@ in vec2 v_texcoord;
 uniform sampler2D tex;
 out vec4 fragColor;
 
-const float VIBRANCE = 0.6;
+const float VIBRANCE = 1;
 
 void main() {
     vec4 c = texture(tex, v_texcoord);

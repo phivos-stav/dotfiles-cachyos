@@ -693,6 +693,14 @@ Panel {
             }
         }
 
+        Tile {
+            iconName: "moon"
+            title: "Do Not Disturb"
+            subtitle: !NotiServer.dnd ? "Off" : (NotiServer.pomodoroHeld ? "On during focus" : "On · notifications silenced")
+            active: NotiServer.dnd
+            onClicked: NotiServer.dnd = !NotiServer.dnd
+        }
+
         Rectangle {
             visible: false // hidden (toggle grid); set true to bring back
             Layout.fillWidth: true

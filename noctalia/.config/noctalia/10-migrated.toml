@@ -9,9 +9,9 @@ setup_wizard_enabled = false   # already set up by the migration
 # Recolor these apps whenever the theme changes.
 [theme.templates]
 enable_builtin_templates = true
-builtin_ids = ["alacritty", "btop", "hyprland", "kitty", "gtk3", "gtk4"]
+builtin_ids = ["alacritty", "btop", "hyprland", "kitty", "gtk3", "gtk4", "luciole"]
 enable_community_templates = true
-community_ids = ["vscode", "spicetify-noctalia", "lazyvim", "pywalfox"]
+community_ids = ["vscode", "spicetify-noctalia", "lazyvim", "pywalfox", "zathura"]
 
 # Keep the login screen's wallpaper in step with yours (login-wallpaper-sync).
 [hooks]

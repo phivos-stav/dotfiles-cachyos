@@ -104,7 +104,6 @@ o.bind("SUPER + CTRL + V", "Clipboard manager", N .. "panel-toggle clipboard")
 -------------------------------------------------------------------------------
 
 o.bind("SUPER + W", "Close window", hl.dsp.window.close())
-o.bind("SUPER + Q", "Close window", hl.dsp.window.close())
 o.bind("CTRL + ALT + DELETE", "Close all windows", function()
   for _, window in ipairs(hl.get_windows() or {}) do
     hl.dispatch(hl.dsp.window.close({ window = window }))
@@ -120,7 +119,7 @@ o.bind("SUPER + CTRL + F", "Tiled full screen",
 o.bind("SUPER + ALT + F", "Full width", hl.dsp.window.fullscreen({ mode = "maximized" }))
 
 -- Pop a window out: float it, centre it, keep it on top across workspaces.
-o.bind("SUPER + O", "Pop window out (float & pin)", function()
+o.bind("SUPER + Q", "Pop window out (float & pin)", function()
   local window = hl.get_active_window()
   if not window then return end
   if window.pinned then
@@ -150,7 +149,7 @@ local function cycle_layout(step)
     end
     local next_layout = layouts[(index - 1 + step) % #layouts + 1]
     hl.config({ general = { layout = next_layout } })
-    hl.exec_cmd(N .. "notification-show " .. o.quote("Layout: " .. next_layout))
+    hl.exec_cmd("notify-send " .. o.quote("Layout: " .. next_layout))
   end
 end
 o.bind("SUPER + L", "Cycle workspace layout", cycle_layout(1))
@@ -339,7 +338,7 @@ o.bind("SUPER + SHIFT + I", "Switch keyboard layout back", "hyprctl switchxkblay
 
 o.bind("SUPER + CTRL + Delete", "Toggle laptop display", function()
   local laptop = hl.get_monitor("eDP-1")
-  hl.monitor({ output = "eDP-1", mode = "preferred", position = "5890x0", scale = 1.25,
+  hl.monitor({ output = "eDP-1", mode = "preferred", position = o.laptop_position, scale = 1.25,
     disabled = laptop ~= nil and laptop.enabled == true })
 end)
 
@@ -349,7 +348,7 @@ o.bind("switch:on:Lid Switch", nil, function()
   for _, m in ipairs(hl.get_monitors()) do
     if m.name ~= "eDP-1" then return end -- an external monitor is connected
   end
-  hl.dispatch(hl.dsp.exec_cmd(N .. "session lock"))
+  hl.dispatch(hl.dsp.exec_cmd(o.lock_cmd))
 end, { locked = true })
 
 -------------------------------------------------------------------------------

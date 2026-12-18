@@ -11,6 +11,7 @@ import qs
 import qs.settings
 import qs.widgets
 import qs.modules.Services
+import qs.modules.notifications
 
 // macOS-style lock screen (Sonoma / Sequoia / Tahoe layout):
 //   date + big clock at the top, user picture + name + password field at the bottom,
@@ -24,8 +25,8 @@ Scope {
     // PAM service name. "login" always exists on NixOS.
     readonly property string pamService: "login"
 
-    // macOS has no media controls on the lock screen. Flip to true to get the old media card back.
-    readonly property bool showMedia: false
+    // media card above the avatar while a player is open (false hides it, like macOS)
+    readonly property bool showMedia: true
 
     property string buffer: ""
     property bool failed: false
@@ -392,6 +393,29 @@ Scope {
                     anchors.right: parent.right
                     anchors.rightMargin: 28
                     spacing: 14
+
+                    /* notifications that arrived while away */
+                    Row {
+                        visible: NotiServer.unread > 0
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+
+                        StyledIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 18
+                            height: 18
+                            iconName: "bell"
+                            tint: Qt.rgba(1, 1, 1, 0.92)
+                        }
+                        LText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: NotiServer.unread
+                            color: Qt.rgba(1, 1, 1, 0.92)
+                            lift: true
+                            px: 13
+                            wght: Typography.wStrong
+                        }
+                    }
 
                     StyledIcon {
                         width: 18

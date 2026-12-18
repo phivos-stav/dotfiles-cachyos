@@ -1,0 +1,26 @@
+#!/bin/sh
+# busy [-l label] <command> [args]: run a long job with a spinner chip in the socat island,
+# then a notification with how it went. Exit status is the command's.
+#   busy yay -Syu
+#   busy -l "Build" make -j8
+label=
+if [ "$1" = "-l" ]; then label=$2; shift 2; fi
+[ $# -gt 0 ] || { echo "usage: busy [-l label] <command> [args]" >&2; exit 2; }
+[ -n "$label" ] || label=$(basename "$1")
+
+shell-do activity-start "$label" >/dev/null 2>&1
+trap 'shell-do activity-stop "$label" >/dev/null 2>&1' EXIT
+trap 'exit 130' INT TERM
+
+start=$(date +%s)
+"$@"
+rc=$?
+took=$(( $(date +%s) - start ))
+dur="${took}s"; [ $took -ge 60 ] && dur="$((took / 60))m $((took % 60))s"
+
+if [ $rc -eq 0 ]; then
+	notify-send -a "$label" -i dialog-ok "$label finished" "Took $dur" >/dev/null 2>&1
+else
+	notify-send -a "$label" -u critical -i dialog-error "$label failed (exit $rc)" "After $dur" >/dev/null 2>&1
+fi
+exit $rc

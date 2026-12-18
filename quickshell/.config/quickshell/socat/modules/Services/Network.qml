@@ -11,6 +11,7 @@ Singleton {
     property WiredDevice wiredDev: devices.find(dev => dev.type === DeviceType.Wired) ?? null
     property list<WifiNetwork> wifiNetworks: wifiDev?.networks.values ?? []
     property WifiNetwork connectedNet: wifiNetworks.find(net => net.connected) ?? null
+    readonly property bool wiredConnected: (wiredDev?.hasLink ?? false) && (wiredDev?.connected ?? false)
     function toggleWifi() {
         Networking.wifiEnabled = !Networking.wifiEnabled;
     }

@@ -7,7 +7,11 @@ qs list --all 2>/dev/null | awk '/^Instance/{id=$2} /Process ID:/{pid=$3} /Confi
 	while read -r pid; do qs kill --pid "$pid" >/dev/null 2>&1 || kill "$pid"; done
 # Wait for them to go.
 i=0
-while qs list --all 2>/dev/null | grep -q '/quickshell/socat/shell.qml' && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
+while qs list --all 2>/dev/null | grep -q '/quickshell/socat/shell.qml' && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done
+# Still there after 5 s: force it, or the new one can't take the notification/polkit/tray D-Bus names.
+qs list --all 2>/dev/null | awk '/Process ID:/{pid=$3} /Config path:.*\/quickshell\/socat\/shell.qml/{print pid}' |
+	while read -r pid; do kill -9 "$pid" 2>/dev/null; done
+sleep 0.3
 
 : "${WAYLAND_DISPLAY:=wayland-1}"
 export WAYLAND_DISPLAY QT_QPA_PLATFORMTHEME=gtk3 QT_QPA_PLATFORM='wayland;xcb' QT_QUICK_CONTROLS_STYLE=Fusion

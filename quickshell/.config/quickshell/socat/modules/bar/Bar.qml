@@ -5,7 +5,6 @@ import Quickshell.Widgets
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
-import QtQuick.Shapes
 import qs
 import qs.settings
 import qs.widgets
@@ -23,11 +22,6 @@ Variants {
         // this deliberately ignores bar.hang from settings.json so a stale setting can't bring the notch back.)
         readonly property bool hang: false
         readonly property int topGap: hang ? 0 : Config.cfg.bar.margin
-        readonly property int pad: 14
-        readonly property int gap: 14
-        readonly property int eqInset: 10
-        // gap between the clock and the equalizer (config: bar.eqOffset)
-        readonly property int eqNudge: Config.cfg.bar.eqOffset
         readonly property bool mine: (Compositor.focusedScreen ?? modelData) === modelData
         readonly property bool expanded: Island.open && Island.screen === modelData && WidgetTracker.current === ""
         readonly property string mode: expanded ? "full" : (mine && Island.osdOn ? "osd" : (Island.popOn ? "pop" : "idle"))
@@ -95,9 +89,7 @@ Variants {
         }
 
         readonly property int edge: 20
-        readonly property int wsGap: ws.targetWidth > 0 ? 10 : 0
-        readonly property real contentW: ws.targetWidth + wsGap + timeBox.targetWidth + artChip.width + eqNudge + eq.implicitWidth + acts.totalW
-        readonly property real idleW: Math.round(contentW + edge * 2)
+        readonly property real idleW: Math.round(idle.contentW + edge * 2)
         readonly property real targetW: mode === "full" ? (Island.page === "launcher" ? (launcher.item ? launcher.item.implicitWidth : 560) : Island.page === "clipboard" ? (clip.item ? clip.item.implicitWidth : 560) : Island.page === "main" ? panel.implicitWidth : 516) : mode === "osd" ? 280 : mode === "pop" ? popW : idleW
         readonly property int popH: Island.popKind === "notif" ? 84 : 72
         readonly property int popW: Island.popKind === "notif" ? 392 : 340
@@ -356,58 +348,11 @@ Variants {
                 }
             }
 
-            /* inverted corners: make the notch melt into the top edge of the screen.
-             * Fixed-size shapes pinned to the island edges, so the paths are never rebuilt while it animates. */
-            Shape {
+            IslandEars {
+                anchors.fill: parent
                 visible: root.hang
-                x: -isl.ear
-                y: 0
-                width: isl.ear + 1
-                height: isl.ear
-                preferredRendererType: Shape.CurveRenderer
-
-                ShapePath {
-                    strokeWidth: -1
-                    fillColor: Colors.alpha(Colors.pillBg, Config.cfg.bar.opacity)
-                    startX: 0
-                    startY: 0
-                    PathLine { x: isl.ear + 1; y: 0 }
-                    PathLine { x: isl.ear + 1; y: isl.ear }
-                    PathLine { x: isl.ear; y: isl.ear }
-                    PathArc {
-                        x: 0
-                        y: 0
-                        radiusX: isl.ear
-                        radiusY: isl.ear
-                        direction: PathArc.Counterclockwise
-                    }
-                }
-            }
-
-            Shape {
-                visible: root.hang
-                x: isl.width - 1
-                y: 0
-                width: isl.ear + 1
-                height: isl.ear
-                preferredRendererType: Shape.CurveRenderer
-
-                ShapePath {
-                    strokeWidth: -1
-                    fillColor: Colors.alpha(Colors.pillBg, Config.cfg.bar.opacity)
-                    startX: isl.ear + 1
-                    startY: 0
-                    PathLine { x: 0; y: 0 }
-                    PathLine { x: 0; y: isl.ear }
-                    PathLine { x: 1; y: isl.ear }
-                    PathArc {
-                        x: isl.ear + 1
-                        y: 0
-                        radiusX: isl.ear
-                        radiusY: isl.ear
-                        direction: PathArc.Clockwise
-                    }
-                }
+                ear: isl.ear
+                fill: Colors.alpha(Colors.pillBg, Config.cfg.bar.opacity)
             }
 
             ClippingRectangle {
@@ -446,486 +391,30 @@ Variants {
                         }
                     }
 
+                    // middle click: play/pause when a player is open, mute otherwise
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.MiddleButton
-                        onClicked: if (Audio.defaultAudio) Audio.defaultAudio.audio.muted = !Audio.defaultAudio.audio.muted
+                        onClicked: Media.player ? Media.toggle() : Audio.toggleMute()
                     }
 
-                    Item {
-                        id: normal
-                        anchors.fill: parent
-                        opacity: root.mode === "osd" || root.mode === "pop" ? 0 : 1
-                        visible: opacity > 0
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: 180
-                            }
-                        }
-
-                        Row {
-                            id: leftRow
-                            x: Math.round((isl.width - root.contentW) / 2)
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 10
-
-                            Ws {
-                                id: ws
-                                barScreen: root.modelData
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-                        }
-
-                        Item {
-                            id: timeBox
-                            readonly property real targetM: Math.max(Toggles.gameMode ? 18 : 0, NotiServer.unread > 0 ? 11 : 0)
-                            readonly property real targetWidth: Math.ceil(clock.implicitWidth) + targetM * 2
-                            property real m: targetM
-                            width: Math.ceil(clock.implicitWidth) + m * 2
-
-                            Behavior on m {
-                                NumberAnimation {
-                                    duration: 180
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Motion.smooth
-                                }
-                            }
-
-                            height: clock.implicitHeight
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: leftRow.x + ws.targetWidth + root.wsGap
-
-                            Date {
-                                id: clock
-                                x: timeBox.m
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-                            StyledIcon {
-                                visible: Toggles.gameMode
-                                anchors.right: clock.left
-                                anchors.rightMargin: 6
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 12
-                                height: 12
-                                iconName: "game-controller"
-                                tint: Colors.accent
-                            }
-                            Rectangle {
-                                visible: NotiServer.unread > 0
-                                anchors.left: clock.right
-                                anchors.leftMargin: 6
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 5
-                                height: 5
-                                radius: 2.5
-                                color: Colors.accent
-                            }
-                        }
-
-                        Row {
-                            anchors.right: parent.right
-                            anchors.rightMargin: root.pad + root.eqInset
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 6
-                            opacity: root.mode === "full" && Island.page !== "main" && Island.page !== "launcher" ? 1 : 0
-                            visible: opacity > 0
-
-                            Behavior on opacity {
-                                NumberAnimation {
-                                    duration: 180
-                                }
-                            }
-
-                            Repeater {
-                                model: [
-                                    {
-                                        page: "main",
-                                        icon: "caret-left"
-                                    }
-                                ]
-
-                                delegate: Rectangle {
-                                    id: pbtn
-                                    required property var modelData
-                                    readonly property bool on: Island.page === modelData.page
-                                    width: 26
-                                    height: 26
-                                    radius: 13
-                                    color: on ? Colors.accent : (pm.containsMouse ? Colors.pillCircle : Colors.pillCard2)
-
-                                    Behavior on color {
-                                        ColorAnimation {
-                                            duration: 120
-                                        }
-                                    }
-
-                                    StyledIcon {
-                                        anchors.centerIn: parent
-                                        width: 14
-                                        height: 14
-                                        iconName: pbtn.modelData.icon
-                                        fill: pbtn.on
-                                        tint: pbtn.on ? Colors.pillBg : Colors.pillFg
-                                    }
-                                    MouseArea {
-                                        id: pm
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: Island.page = "main"
-                                    }
-                                }
-                            }
-                        }
-
-                        /* live activity: album art while something plays (iOS compact music activity) */
-                        ActChip {
-                            id: artChip
-                            x: timeBox.x + timeBox.width
-                            anchors.verticalCenter: parent.verticalCenter
-                            on: Config.cfg.island.activities && Media.playing && Media.title !== ""
-                            natural: 18
-
-                            ClippingRectangle {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 18
-                                height: 18
-                                radius: 5
-                                color: Colors.pillCircle
-
-                                Image {
-                                    anchors.fill: parent
-                                    source: Media.artUrl
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    sourceSize: Qt.size(36, 36)
-                                }
-                                StyledIcon {
-                                    anchors.centerIn: parent
-                                    visible: Media.artUrl === ""
-                                    width: 10
-                                    height: 10
-                                    iconName: "music-notes"
-                                    tint: Colors.pillMuted
-                                }
-                            }
-                        }
-
-                        Eq {
-                            id: eq
-                            x: artChip.x + artChip.width + root.eqNudge
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-
-                        /* live activities that trail the equalizer: timer, recording, Do Not Disturb */
-                        Row {
-                            id: acts
-                            x: eq.x + eq.implicitWidth
-                            anchors.verticalCenter: parent.verticalCenter
-                            readonly property real totalW: pomoChip.width + timerChip.width + recChip.width + dndChip.width
-
-                            /* Pomodoro: brain while focusing, coffee on a break */
-                            ActChip {
-                                id: pomoChip
-                                on: Config.cfg.island.activities && Pomodoro.running
-                                natural: pomoRow.implicitWidth
-
-                                Row {
-                                    id: pomoRow
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 4
-                                    readonly property color tint: Pomodoro.phase === "focus" ? "#FF6B5A" : "#4CD97B"
-
-                                    StyledIcon {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: 12
-                                        height: 12
-                                        iconName: Pomodoro.phase === "focus" ? "brain" : "coffee"
-                                        fill: true
-                                        tint: pomoRow.tint
-                                    }
-                                    StyledText {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: Pomodoro.text
-                                        tabular: true
-                                        wght: Typography.wEmph
-                                        textSize: Config.cfg.appearance.fontSize - 2
-                                        color: pomoRow.tint
-                                    }
-                                }
-                            }
-
-                            ActChip {
-                                id: timerChip
-                                on: Config.cfg.island.activities && Toggles.timerLeft > 0
-                                natural: timerRow.implicitWidth
-
-                                Row {
-                                    id: timerRow
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 4
-
-                                    StyledIcon {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: 12
-                                        height: 12
-                                        iconName: "timer"
-                                        tint: Toggles.timerLeft <= 10 ? Colors.urgent : "#FF9F0A"
-                                    }
-                                    StyledText {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: Toggles.timerText
-                                        tabular: true
-                                        wght: Typography.wEmph
-                                        textSize: Config.cfg.appearance.fontSize - 2
-                                        color: Toggles.timerLeft <= 10 ? Colors.urgent : "#FF9F0A"
-                                    }
-                                }
-                            }
-
-                            ActChip {
-                                id: recChip
-                                on: Config.cfg.island.activities && Toggles.recording
-                                natural: 8
-
-                                Rectangle {
-                                    id: recDot
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 8
-                                    height: 8
-                                    radius: 4
-                                    color: "#FF453A"
-
-                                    SequentialAnimation on opacity {
-                                        running: recChip.on
-                                        loops: Animation.Infinite
-                                        NumberAnimation { to: 0.35; duration: 700; easing.type: Easing.InOutSine }
-                                        NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
-                                    }
-                                }
-                            }
-
-                            ActChip {
-                                id: dndChip
-                                on: Config.cfg.island.activities && NotiServer.dnd
-                                natural: 12
-
-                                StyledIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 12
-                                    height: 12
-                                    iconName: "moon"
-                                    tint: "#7D7AFF"
-                                }
-                            }
-                        }
-
+                    IdleRow {
+                        id: idle
+                        barScreen: root.modelData
+                        mode: root.mode
                     }
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
-                        spacing: 10
-                        opacity: root.mode === "osd" ? 1 : 0
-                        visible: opacity > 0
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: 180
-                            }
-                        }
-
-                        StyledIcon {
-                            iconName: root.osdIcon
-                            tint: Colors.accent
-                        }
-                        Rectangle {
-                            Layout.fillWidth: true
-                            implicitHeight: 8
-                            radius: 4
-                            color: Colors.pillTrack
-
-                            Rectangle {
-                                width: Math.max(parent.height, parent.width * root.osdValue)
-                                height: parent.height
-                                radius: 4
-                                color: Colors.accent
-
-                                Behavior on width {
-                                    NumberAnimation {
-                                        duration: 80
-                                    }
-                                }
-                            }
-                        }
-                        StyledText {
-                            Layout.preferredWidth: 34
-                            horizontalAlignment: Text.AlignRight
-                            text: Math.round(root.osdValue * 100) + "%"
-                            color: Colors.pillFg
-                            textSize: Config.cfg.appearance.fontSize - 1
-                            font.features: {
-                            "tnum": 1,
-                            "calt": 1,
-                            "kern": 1
-                        }
-                        }
+                    OsdRow {
+                        mode: root.mode
+                        osdIcon: root.osdIcon
+                        osdValue: root.osdValue
                     }
                 }
 
-                Item {
-                    id: popView
-                    width: isl.width
-                    height: root.popH
-                    opacity: root.mode === "pop" ? 1 : 0
-                    visible: opacity > 0
-
-                    Behavior on opacity {
-                        SequentialAnimation {
-                            PauseAnimation { duration: root.mode === "pop" ? 140 : 0 }
-                            NumberAnimation {
-                                duration: root.mode === "pop" ? 260 : 140
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Motion.fade
-                            }
-                        }
-                    }
-
-                    Item {
-                        id: popBody
-                        x: Math.round((parent.width - width) / 2)
-                        width: root.popW
-                        height: parent.height
-
-                        ClippingRectangle {
-                            id: popArt
-                            x: 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 48
-                            height: 48
-                            radius: 12
-                            color: Island.popKind === "event" ? Colors.alpha(Island.eventUrgent ? Colors.urgent : Colors.accent, 0.2) : (Island.popKind === "notif" ? Colors.alpha(Island.bannerUrgent ? Colors.urgent : Colors.accent, 0.16) : Colors.pillCircle)
-                            scale: root.mode === "pop" ? 1 : 0.78
-
-                            Behavior on scale {
-                                NumberAnimation {
-                                    duration: 480
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Motion.smooth
-                                }
-                            }
-
-                            Image {
-                                id: popImg
-                                anchors.fill: parent
-                                anchors.margins: Island.popKind === "notif" ? 6 : 0
-                                source: Island.popKind === "track" ? Media.artUrl : (Island.popKind === "notif" ? Island.bannerIcon : "")
-                                fillMode: Island.popKind === "notif" ? Image.PreserveAspectFit : Image.PreserveAspectCrop
-                                asynchronous: true
-                                opacity: status === Image.Ready ? 1 : 0
-
-                                Behavior on opacity {
-                                    NumberAnimation {
-                                        duration: 250
-                                    }
-                                }
-                            }
-                            StyledIcon {
-                                anchors.centerIn: parent
-                                width: 22
-                                height: 22
-                                visible: popImg.status !== Image.Ready
-                                iconName: Island.popKind === "event" ? Island.eventIcon : (Island.popKind === "notif" ? "bell" : "music-notes")
-                                tint: Island.popKind === "event" ? (Island.eventUrgent ? Colors.urgent : Colors.accent) : (Island.popKind === "notif" ? (Island.bannerUrgent ? Colors.urgent : Colors.accent) : Colors.pillMuted)
-                            }
-                        }
-
-                        Column {
-                            id: popText
-                            x: popArt.x + popArt.width + 12 + (root.mode === "pop" ? 0 : 16)
-                            width: popEq.x - popArt.x - popArt.width - 24
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 1
-                            opacity: root.mode === "pop" ? 1 : 0
-
-                            Behavior on x {
-                                SequentialAnimation {
-                                    PauseAnimation { duration: root.mode === "pop" ? 90 : 0 }
-                                    NumberAnimation {
-                                        duration: 480
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: Motion.smooth
-                                    }
-                                }
-                            }
-                            Behavior on opacity {
-                                SequentialAnimation {
-                                    PauseAnimation { duration: root.mode === "pop" ? 180 : 0 }
-                                    NumberAnimation {
-                                        duration: 280
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: Motion.fade
-                                    }
-                                }
-                            }
-
-                            StyledText {
-                                width: parent.width
-                                visible: Island.popKind === "notif" && Island.bannerApp !== ""
-                                text: Island.bannerApp
-                                wght: Typography.wEmph
-                                textSize: Config.cfg.appearance.fontSize - 3
-                                color: Island.bannerUrgent ? Colors.urgent : Colors.accent
-                                elide: Text.ElideRight
-                            }
-                            StyledText {
-                                width: parent.width
-                                text: Island.popKind === "event" ? Island.eventTitle : (Island.popKind === "notif" ? Island.bannerTitle : Media.title)
-                                wght: Typography.wEmph
-                                textSize: Config.cfg.appearance.fontSize + 1
-                                color: Colors.pillFg
-                                elide: Text.ElideRight
-                            }
-                            StyledText {
-                                width: parent.width
-                                visible: text !== ""
-                                text: Island.popKind === "event" ? Island.eventSub : (Island.popKind === "notif" ? Island.bannerBody : Media.artist)
-                                color: Colors.pillSubtle
-                                textSize: Config.cfg.appearance.fontSize - 1
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        Eq {
-                            id: popEq
-                            x: parent.width - width - 18
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: Island.popKind === "track"
-                            scale: root.mode === "pop" ? 1 : 0.7
-                            opacity: root.mode === "pop" ? 1 : 0
-
-                            Behavior on scale {
-                                SequentialAnimation {
-                                    PauseAnimation { duration: root.mode === "pop" ? 200 : 0 }
-                                    NumberAnimation {
-                                        duration: 420
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: Motion.smooth
-                                    }
-                                }
-                            }
-                            Behavior on opacity {
-                                SequentialAnimation {
-                                    PauseAnimation { duration: root.mode === "pop" ? 220 : 0 }
-                                    NumberAnimation {
-                                        duration: 240
-                                    }
-                                }
-                            }
-                        }
-                    }
+                PopView {
+                    mode: root.mode
+                    popH: root.popH
+                    popW: root.popW
                 }
 
                 /* banner gestures (iOS): tap opens the app, swipe up or right-click dismisses */
@@ -989,171 +478,47 @@ Variants {
                     }
                 }
 
-                Loader {
-                    y: root.hh
-                    x: Math.round((parent.width - width) / 2)
-                    active: root.livePage === "themes"
-                    opacity: root.wantPage === "themes" ? 1 : 0
-                    transformOrigin: Item.Top
-                    scale: root.wantPage === "themes" ? 1 : 0.94
-
-                    Behavior on scale {
-                        NumberAnimation {
-                            duration: 380
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Motion.smooth
-                        }
-                    }
-
-                    Behavior on opacity {
-                        SequentialAnimation {
-                            PauseAnimation { duration: root.wantPage === "themes" ? 110 : 0 }
-                            NumberAnimation {
-                                duration: root.wantPage === "themes" ? 220 : 100
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Motion.fade
-                            }
-                        }
-                    }
-
+                IslandPage {
+                    name: "themes"
+                    livePage: root.livePage
+                    wantPage: root.wantPage
+                    hh: root.hh
                     sourceComponent: IslandThemes {
                         Component.onCompleted: focusSearch()
                     }
                 }
-
-                Loader {
-                    y: root.hh
-                    x: Math.round((parent.width - width) / 2)
-                    active: root.livePage === "walls"
-                    opacity: root.wantPage === "walls" ? 1 : 0
-                    transformOrigin: Item.Top
-                    scale: root.wantPage === "walls" ? 1 : 0.94
-
-                    Behavior on scale {
-                        NumberAnimation {
-                            duration: 380
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Motion.smooth
-                        }
-                    }
-
-                    Behavior on opacity {
-                        SequentialAnimation {
-                            PauseAnimation { duration: root.wantPage === "walls" ? 110 : 0 }
-                            NumberAnimation {
-                                duration: root.wantPage === "walls" ? 220 : 100
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Motion.fade
-                            }
-                        }
-                    }
-
+                IslandPage {
+                    name: "walls"
+                    livePage: root.livePage
+                    wantPage: root.wantPage
+                    hh: root.hh
                     sourceComponent: IslandWalls {}
                 }
-
-                Loader {
-                    y: root.hh
-                    x: Math.round((parent.width - width) / 2)
-                    active: root.livePage === "power"
-                    opacity: root.wantPage === "power" ? 1 : 0
-                    transformOrigin: Item.Top
-                    scale: root.wantPage === "power" ? 1 : 0.94
-
-                    Behavior on scale {
-                        NumberAnimation {
-                            duration: 380
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Motion.smooth
-                        }
-                    }
-
-                    Behavior on opacity {
-                        SequentialAnimation {
-                            PauseAnimation { duration: root.wantPage === "power" ? 110 : 0 }
-                            NumberAnimation {
-                                duration: root.wantPage === "power" ? 220 : 100
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Motion.fade
-                            }
-                        }
-                    }
-
+                IslandPage {
+                    name: "power"
+                    livePage: root.livePage
+                    wantPage: root.wantPage
+                    hh: root.hh
                     sourceComponent: IslandPower {}
                 }
-
-                Loader {
+                IslandPage {
                     id: clip
-                    y: root.wantPage === "clipboard" || opacity > 0.01 ? 0 : root.hh
-                    x: Math.round((parent.width - width) / 2)
-                    active: root.livePage === "clipboard"
-                    opacity: root.wantPage === "clipboard" ? 1 : 0
-                    transformOrigin: Item.Top
-                    scale: root.wantPage === "clipboard" ? 1 : 0.96
-
-                    Behavior on y {
-                        NumberAnimation {
-                            duration: 440
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Motion.smooth
-                        }
-                    }
-                    Behavior on scale {
-                        NumberAnimation {
-                            duration: 420
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Motion.smooth
-                        }
-                    }
-                    Behavior on opacity {
-                        SequentialAnimation {
-                            PauseAnimation { duration: root.wantPage === "clipboard" ? 80 : 0 }
-                            NumberAnimation {
-                                duration: root.wantPage === "clipboard" ? 200 : 100
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Motion.fade
-                            }
-                        }
-                    }
-
+                    name: "clipboard"
+                    takeover: true
+                    livePage: root.livePage
+                    wantPage: root.wantPage
+                    hh: root.hh
                     sourceComponent: IslandClipboard {
                         Component.onCompleted: focusInput()
                     }
                 }
-
-                Loader {
+                IslandPage {
                     id: launcher
-                    y: root.wantPage === "launcher" || opacity > 0.01 ? 0 : root.hh
-                    x: Math.round((parent.width - width) / 2)
-                    active: root.livePage === "launcher"
-                    opacity: root.wantPage === "launcher" ? 1 : 0
-                    transformOrigin: Item.Top
-                    scale: root.wantPage === "launcher" ? 1 : 0.96
-
-                    Behavior on y {
-                        NumberAnimation {
-                            duration: 440
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Motion.smooth
-                        }
-                    }
-                    Behavior on scale {
-                        NumberAnimation {
-                            duration: 420
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: Motion.smooth
-                        }
-                    }
-                    Behavior on opacity {
-                        SequentialAnimation {
-                            PauseAnimation { duration: root.wantPage === "launcher" ? 80 : 0 }
-                            NumberAnimation {
-                                duration: root.wantPage === "launcher" ? 200 : 100
-                                easing.type: Easing.BezierSpline
-                                easing.bezierCurve: Motion.fade
-                            }
-                        }
-                    }
-
+                    name: "launcher"
+                    takeover: true
+                    livePage: root.livePage
+                    wantPage: root.wantPage
+                    hh: root.hh
                     sourceComponent: IslandLauncher {
                         Component.onCompleted: focusInput()
                     }

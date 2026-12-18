@@ -1,0 +1,23 @@
+#!/bin/sh
+# timer: countdown + stopwatch in the socat island (a chip that widens the bar while it runs).
+#   timer 5m [label]     start a countdown (90s, 5m, 1h30m, 2:30, or a bare number = minutes)
+#   timer                show what's running
+#   timer pause          pause / resume the countdown
+#   timer add 1m         add time
+#   timer stop           cancel the countdown
+#   timer sw             start / pause the stopwatch
+#   timer sw reset       clear the stopwatch
+S="qs -c socat ipc call config"
+
+case ${1:-} in
+"" | status) exec $S timerStatus ;;
+pause | resume) exec $S timerPause ;;
+add) [ -n "${2:-}" ] || { echo "usage: timer add <duration>" >&2; exit 2; }; exec $S timerAdd "$2" ;;
+stop | cancel) exec $S timerCancel ;;
+sw | stopwatch)
+	if [ "${2:-}" = reset ]; then exec $S stopwatchReset; else exec $S stopwatchToggle; fi ;;
+-h | --help | help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+*)
+	spec=$1; shift
+	exec $S timerStart "$spec" "$*" ;;
+esac

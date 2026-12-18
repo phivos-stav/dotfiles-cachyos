@@ -10,10 +10,20 @@ import qs.settings
 Singleton {
     id: root
 
-    property bool running: false
-    property string phase: "focus" // focus | break | long
-    property int left: 0
-    property int done: 0 // focus blocks finished this session
+    // kept across QML reloads
+    property alias running: keep.running
+    property alias phase: keep.phase // focus | break | long
+    property alias left: keep.left
+    property alias done: keep.done // focus blocks finished this session
+
+    PersistentProperties {
+        id: keep
+        reloadableId: "pomodoro"
+        property bool running: false
+        property string phase: "focus"
+        property int left: 0
+        property int done: 0
+    }
     // NotiServer turns Do Not Disturb on while this is true
     readonly property bool focusMode: running && phase === "focus" && cfg.dnd
 

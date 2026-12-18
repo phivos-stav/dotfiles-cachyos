@@ -569,10 +569,11 @@ Panel {
             spacing: 12
 
             Tile {
-                iconName: Network.wifiEnabled ? "wifi-high" : "wifi-slash"
-                title: "Wi-Fi"
-                subtitle: Network.connectedNet?.name ?? (Network.wifiEnabled ? "Not connected" : "Off")
-                active: Network.wifiEnabled
+                // on ethernet the tile shows the wired link; click still toggles Wi-Fi
+                iconName: Network.wiredConnected ? "network" : (Network.wifiEnabled ? "wifi-high" : "wifi-slash")
+                title: Network.wiredConnected ? "Ethernet" : "Wi-Fi"
+                subtitle: Network.wiredConnected ? "Connected" : (Network.connectedNet?.name ?? (Network.wifiEnabled ? "Not connected" : "Off"))
+                active: Network.wiredConnected || Network.wifiEnabled
                 onClicked: Network.toggleWifi()
             }
             Tile {
@@ -693,13 +694,97 @@ Panel {
             }
         }
 
-        Tile {
-            iconName: "moon"
-            title: "Do Not Disturb"
-            subtitle: !NotiServer.dnd ? "Off" : (NotiServer.pomodoroHeld ? "On during focus" : "On · notifications silenced")
-            active: NotiServer.dnd
-            onClicked: NotiServer.dnd = !NotiServer.dnd
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+
+            Tile {
+                iconName: "moon"
+                title: "Do Not Disturb"
+                subtitle: !NotiServer.dnd ? "Off" : (NotiServer.pomodoroHeld ? "During focus" : "On")
+                active: NotiServer.dnd
+                onClicked: NotiServer.dnd = !NotiServer.dnd
+            }
+
+            /* power profile switch (power-profiles-daemon) */
+            Rectangle {
+                id: profiles
+                Layout.fillWidth: true
+                Layout.preferredWidth: 0
+                implicitHeight: 64
+                radius: height / 2
+                color: Colors.pillCard2
+                border.width: 1
+                border.color: Colors.pillLine
+
+                readonly property var modes: [
+                    { p: PowerProfile.PowerSaver, icon: "leaf", name: "Saver" },
+                    { p: PowerProfile.Balanced, icon: "scales", name: "Balanced" },
+                    { p: PowerProfile.Performance, icon: "lightning", name: "Performance" }
+                ]
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    spacing: 4
+
+                    Repeater {
+                        model: profiles.modes
+
+                        Rectangle {
+                            id: seg
+                            required property var modelData
+                            readonly property bool on: PowerProfiles.profile === modelData.p
+                            readonly property bool avail: modelData.p !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: height / 2
+                            opacity: avail ? 1 : 0.35
+                            color: on ? Colors.accent : (segArea.containsMouse && avail ? Colors.pillCircle : "transparent")
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 120
+                                }
+                            }
+
+                            ColumnLayout {
+                                anchors.centerIn: parent
+                                spacing: 0
+
+                                StyledIcon {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    width: 18
+                                    height: 18
+                                    iconName: seg.modelData.icon
+                                    fill: seg.on
+                                    tint: seg.on ? Colors.pillBg : Colors.pillFg
+                                }
+                                StyledText {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    text: seg.modelData.name
+                                    typeRole: "bodySmall"
+                                    font.pixelSize: 10
+                                    color: seg.on ? Colors.pillBg : Colors.pillSubtle
+                                }
+                            }
+
+                            MouseArea {
+                                id: segArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                enabled: seg.avail
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: PowerProfiles.profile = seg.modelData.p
+                            }
+                        }
+                    }
+                }
+            }
         }
+
+        /* countdown timer + stopwatch */
+        TimerCard {}
 
         Rectangle {
             visible: false // hidden (toggle grid); set true to bring back
@@ -790,9 +875,9 @@ Panel {
                 }
                 Toggle {
                     iconName: "timer"
-                    label: Toggles.timerLeft > 0 ? Toggles.timerText : "Timer"
-                    active: Toggles.timerLeft > 0
-                    onClicked: Toggles.toggleTimer()
+                    label: Timers.timerOn ? Timers.timerText : "Timer"
+                    active: Timers.timerOn
+                    onClicked: Timers.timerOn ? Timers.timerCancel() : Timers.timerStart(300, "")
                 }
                 Toggle {
                     iconName: "power"
@@ -1056,6 +1141,9 @@ Panel {
             }
         }
 
+        /* system tray (hidden while no app has an icon) */
+        TrayRow {}
+
         Rectangle {
             visible: false // hidden (notifications); set true to bring back
             Layout.fillWidth: true
@@ -1088,7 +1176,7 @@ Panel {
                         Layout.fillWidth: true
                     }
                     StyledText {
-                        visible: NotiServer.history.length > 0
+                        visible: (NotiServer.history ?? []).length > 0
                         text: "Clear all"
                         color: clearArea.containsMouse ? Colors.accent : Colors.pillSubtle
                         textSize: root.smallFont - 1
@@ -1104,7 +1192,7 @@ Panel {
                 }
 
                 Repeater {
-                    model: NotiServer.history.slice(0, 3)
+                    model: (NotiServer.history ?? []).slice(0, 3)
 
                     delegate: Rectangle {
                         id: entry
@@ -1198,7 +1286,7 @@ Panel {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: NotiServer.history = NotiServer.history.filter((_, i) => i !== entry.index)
+                                onClicked: NotiServer.history = (NotiServer.history ?? []).filter((_, i) => i !== entry.index)
                             }
                         }
                     }
@@ -1208,7 +1296,7 @@ Panel {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 6
                     Layout.bottomMargin: -8
-                    visible: NotiServer.history.length === 0
+                    visible: (NotiServer.history ?? []).length === 0
                     spacing: 8
 
                     StyledIcon {

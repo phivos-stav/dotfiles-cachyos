@@ -31,5 +31,13 @@ cycle-output)    exec $S cycleOutput ;;
 pomodoro)        exec $S togglePomodoro ;;
 pomodoro-skip)   exec $S skipPomodoro ;;
 resolution)      exec $S toggleResolution ;;
+activity-start)  exec $S activityStart "${*:-Working}" ;;
+activity-stop)   exec $S activityStop "${*:-Working}" ;;
+activity-clear)  exec $S activityClear ;;
+timer)           exec $S timerStart "${1:-5m}" "${2:-}" ;;
+timer-pause)     exec $S timerPause ;;
+timer-cancel)    exec $S timerCancel ;;
+stopwatch)       exec $S stopwatchToggle ;;
+stopwatch-reset) exec $S stopwatchReset ;;
 *)               exit 0 ;; # bar, sidebar: socat has none
 esac

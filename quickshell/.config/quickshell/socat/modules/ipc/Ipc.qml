@@ -107,6 +107,50 @@ IpcHandler {
     function toggleResolution() {
         Display.toggle();
     }
+    // countdown timer + stopwatch (the `timer` command wraps these)
+    function timerStart(spec: string, label: string): string {
+        const secs = Timers.parse(spec);
+        if (secs <= 0)
+            return "can't read a duration from \"" + spec + "\" (try 90s, 5m, 1h30m, 2:30)";
+        Timers.timerStart(secs, label);
+        return "timer " + Timers.fmt(secs) + (label !== "" ? " (" + label + ")" : "");
+    }
+    function timerAdd(spec: string): void {
+        const secs = Timers.parse(spec);
+        if (secs > 0)
+            Timers.timerAdd(secs);
+    }
+    function timerPause(): void {
+        Timers.timerPauseToggle();
+    }
+    function timerCancel(): void {
+        Timers.timerCancel();
+    }
+    function stopwatchToggle(): void {
+        Timers.swToggle();
+    }
+    function stopwatchReset(): void {
+        Timers.swReset();
+    }
+    function timerStatus(): string {
+        const out = [];
+        if (Timers.timerOn)
+            out.push("timer " + Timers.timerText + " left" + (Timers.timerPaused ? " (paused)" : "") + (Timers.timerLabel !== "" ? " · " + Timers.timerLabel : ""));
+        if (Timers.swOn)
+            out.push("stopwatch " + Timers.swText + (Timers.swRunning ? "" : " (paused)"));
+        return out.length ? out.join("\n") : "nothing running";
+    }
+
+    // busy chip in the island: `busy <command>` wraps a long job with these
+    function activityStart(label: string): void {
+        Toggles.jobStart(label);
+    }
+    function activityStop(label: string): void {
+        Toggles.jobStop(label);
+    }
+    function activityClear(): void {
+        Toggles.jobs = [];
+    }
     function setWallpaper(path: string): void {
         Toggles.setWallpaper(path);
     }

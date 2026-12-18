@@ -718,10 +718,11 @@ Panel {
                     spacing: 0
 
                     ConnRow {
-                        iconName: Network.wifiEnabled ? "wifi-high" : "wifi-slash"
-                        title: "Wi-Fi"
-                        subtitle: Network.connectedNet?.name ?? (Network.wifiEnabled ? "Not Connected" : "Off")
-                        active: Network.wifiEnabled
+                        // on ethernet the tile shows the wired link; click still toggles Wi-Fi
+                        iconName: Network.wiredConnected ? "network" : (Network.wifiEnabled ? "wifi-high" : "wifi-slash")
+                        title: Network.wiredConnected ? "Ethernet" : "Wi-Fi"
+                        subtitle: Network.wiredConnected ? "Connected" : (Network.connectedNet?.name ?? (Network.wifiEnabled ? "Not Connected" : "Off"))
+                        active: Network.wiredConnected || Network.wifiEnabled
                         onClicked: Network.toggleWifi()
                     }
                     ConnRow {
@@ -932,9 +933,9 @@ Panel {
             }
             SquareTile {
                 iconName: "timer"
-                label: Toggles.timerLeft > 0 ? Toggles.timerText : "Timer"
-                active: Toggles.timerLeft > 0
-                onClicked: Toggles.toggleTimer()
+                label: Timers.timerOn ? Timers.timerText : "Timer"
+                active: Timers.timerOn
+                onClicked: Timers.timerOn ? Timers.timerCancel() : Timers.timerStart(300, "")
             }
             SquareTile {
                 iconName: "folder-open"
@@ -1016,7 +1017,7 @@ Panel {
                     Layout.fillWidth: true
                 }
                 StyledText {
-                    visible: NotiServer.history.length > 0
+                    visible: (NotiServer.history ?? []).length > 0
                     text: "Clear All"
                     textSize: 12
                     color: clearArea.containsMouse ? Qt.lighter(root.blue, 1.2) : root.blue
@@ -1032,7 +1033,7 @@ Panel {
             }
 
             Repeater {
-                model: NotiServer.history.slice(0, 2)
+                model: (NotiServer.history ?? []).slice(0, 2)
 
                 delegate: Module {
                     id: entry
@@ -1136,7 +1137,7 @@ Panel {
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: NotiServer.history = NotiServer.history.filter((_, i) => i !== entry.index)
+                            onClicked: NotiServer.history = (NotiServer.history ?? []).filter((_, i) => i !== entry.index)
                         }
                     }
                 }
@@ -1146,7 +1147,7 @@ Panel {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 4
                 Layout.bottomMargin: 4
-                visible: NotiServer.history.length === 0
+                visible: (NotiServer.history ?? []).length === 0
                 text: "No Notifications"
                 textSize: 13
                 color: root.fgSub

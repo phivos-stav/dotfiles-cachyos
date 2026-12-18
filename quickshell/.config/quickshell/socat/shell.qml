@@ -14,6 +14,7 @@ ShellRoot {
     DesktopWidgets {}
     IslandCatcher {}
     Bar {}
+    StatusPill {}
     Dock {}
     Top {}
     ThemeWindow {}
@@ -21,6 +22,7 @@ ShellRoot {
     VolumeWindow {}
     NotificationWindow {}
     LockScreen {}
+    PolkitWindow {}
     Idle {}
     GameWatch {}
 }

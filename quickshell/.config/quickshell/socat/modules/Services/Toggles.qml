@@ -7,13 +7,35 @@ import qs.settings
 
 Singleton {
     id: root
-    property bool nightLight: false
-    property bool caffeine: false
-    property bool gameMode: false
-    property int timerLeft: 0
+    // kept across QML reloads (config edits), so the toggles don't silently switch off
+    property alias nightLight: keep.nightLight
+    property alias caffeine: keep.caffeine
+    property alias gameMode: keep.gameMode
+    // running jobs shown as a spinner chip in the island (`busy <command>`, shell-do activity-start/stop)
+    property alias jobs: keep.jobs
+
+    PersistentProperties {
+        id: keep
+        reloadableId: "toggles"
+        property bool nightLight: false
+        property bool caffeine: false
+        property bool gameMode: false
+        property list<string> jobs: [] // a QStringList: plain JS arrays can't cross into the reloaded engine
+    }
+
+    function jobStart(label: string): void {
+        jobs = jobs.concat([label || "Working"]);
+    }
+    function jobStop(label: string): void {
+        const i = jobs.indexOf(label || "Working");
+        if (i < 0)
+            return;
+        const next = jobs.slice();
+        next.splice(i, 1);
+        jobs = next;
+    }
     readonly property bool recording: recorder.running
     readonly property bool airplane: !Network.wifiEnabled && !Bt.enabled
-    readonly property string timerText: Math.floor(timerLeft / 60) + ":" + String(timerLeft % 60).padStart(2, "0")
 
     // `hyprctl reload` (samsung-res, config edits) drops the game-mode options: put them back
     Connections {
@@ -67,10 +89,6 @@ Singleton {
             recorder.running = true;
     }
 
-    function toggleTimer() {
-        timerLeft = timerLeft > 0 ? 0 : 300;
-    }
-
     Process {
         id: game
     }
@@ -90,14 +108,4 @@ Singleton {
         command: ["sh", "-c", "mkdir -p ~/Videos && exec wf-recorder -f ~/Videos/rec-$(date +%F_%H-%M-%S).mp4"]
     }
 
-    Timer {
-        running: root.timerLeft > 0
-        interval: 1000
-        repeat: true
-        onTriggered: {
-            root.timerLeft--;
-            if (root.timerLeft === 0)
-                Quickshell.execDetached(["notify-send", "Timer", "Time's up"]);
-        }
-    }
 }

@@ -8,15 +8,25 @@ import qs.settings
 Singleton {
     id: root
     property list<Notification> notifications: server.trackedNotifications.values
-    property var history: []
-    property int unread: 0
-    property bool dnd: false
+    property var history: [] // JS objects can't be carried over a reload, so only the count below is
+    // kept across QML reloads
+    property alias unread: keep.unread
+    property alias dnd: keep.dnd
+
+    PersistentProperties {
+        id: keep
+        reloadableId: "notiserver"
+        property int unread: 0
+        property bool dnd: false
+        property bool pomodoroHeld: false
+        property bool dndBeforePomodoro: false
+    }
 
     onDndChanged: Island.showToggle("moon", "Do Not Disturb", dnd)
 
     // Pomodoro focus blocks: Do Not Disturb on, then back to what it was before.
-    property bool pomodoroHeld: false
-    property bool dndBeforePomodoro: false
+    property alias pomodoroHeld: keep.pomodoroHeld
+    property alias dndBeforePomodoro: keep.dndBeforePomodoro
     Connections {
         target: Pomodoro
         function onFocusModeChanged() {

@@ -22,7 +22,12 @@ plugins=(
 
 # CachyOS base config: oh-my-zsh + powerlevel10k + autosuggestions +
 # syntax highlighting + history-substring-search + pkgfile handler
+# Its `cleanup` alias runs `pacman -Qtdq` (about 4 s) at every start, so pacman is stubbed
+# out while it loads and the alias is redefined to look for orphans only when used.
+pacman() { :; }
 source /usr/share/cachyos-zsh-config/cachyos-config.zsh
+unfunction pacman
+alias cleanup='sudo pacman -Rsn $(pacman -Qtdq)'
 
 # Up/Down arrows search history for what you've already typed (fish-style)
 bindkey '^[[A' history-substring-search-up

@@ -56,6 +56,12 @@ Singleton {
                 score: s + Math.min(root.uses(e), 30) * 0.5
             });
         }
+        // Empty field: the last launched app leads, the rest go by use count.
+        if (q === "") {
+            const last = out.find(o => o.entry.id === hist.last);
+            if (last)
+                last.score = Infinity;
+        }
         out.sort((a, b) => (b.score - a.score) || a.entry.name.localeCompare(b.entry.name));
         return out.map(o => o.entry);
     }
@@ -77,6 +83,7 @@ Singleton {
             next[k] = old[k];
         next[entry.id] = (next[entry.id] || 0) + 1;
         hist.counts = next;
+        hist.last = entry.id;
         histView.writeAdapter();
     }
 
@@ -90,6 +97,7 @@ Singleton {
         adapter: JsonAdapter {
             id: hist
             property var counts: ({})
+            property string last: ""
         }
     }
 }

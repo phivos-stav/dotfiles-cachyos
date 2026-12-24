@@ -48,10 +48,12 @@ Singleton {
         const id = ++requestId;
         const k = key;
         const p = player;
+        if (p.lengthSupported && p.length > 3600)
+            return; // lrclib rejects anything over an hour (videos, mixes)
         let url = "https://lrclib.net/api/get?track_name=" + encodeURIComponent(Media.title) + "&artist_name=" + encodeURIComponent(Media.artist);
         if (p.metadata && p.metadata["xesam:album"])
             url += "&album_name=" + encodeURIComponent(p.metadata["xesam:album"]);
-        if (p.lengthSupported && p.length > 0)
+        if (p.lengthSupported && p.length >= 1)
             url += "&duration=" + Math.round(p.length);
         const xhr = new XMLHttpRequest();
         xhr.onreadystatechange = () => {
@@ -67,8 +69,8 @@ Singleton {
             }
             if (xhr.status !== 200 && xhr.status !== 404)
                 console.warn("lyrics: lrclib", xhr.status, "for", k.replace("\u0000", " - "));
-            if (xhr.status === 200 || xhr.status === 404)
-                root.cache[k] = parsed; // remember misses too; network errors retry next time
+            if (xhr.status === 200 || xhr.status === 404 || xhr.status === 400)
+                root.cache[k] = parsed; // remember misses and rejected lookups too; network errors retry next time
             if (id === root.requestId)
                 root.lines = parsed;
         };

@@ -36,7 +36,9 @@ Variants {
         }
 
         screen: modelData
-        visible: hasLaptop || mouse !== null
+        // hidden on auto-hide (burn-in) screens, like the bar
+        readonly property bool autoHideHere: Config.cfg.bar.autoHideScreens !== "" && new RegExp(Config.cfg.bar.autoHideScreens).test((modelData?.model ?? "") + " " + modelData?.name)
+        visible: (hasLaptop || mouse !== null) && !autoHideHere
         anchors.top: true
         anchors.right: true
         margins.top: Config.cfg.bar.margin

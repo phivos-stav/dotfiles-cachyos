@@ -55,6 +55,12 @@ Singleton {
     }
 
     signal lockRequested
+    signal sleepRequested
+
+    // lock first, suspend once the compositor confirms the lock (LockScreen.qml)
+    function sleep() {
+        sleepRequested();
+    }
 
     function lock() {
         lockRequested();

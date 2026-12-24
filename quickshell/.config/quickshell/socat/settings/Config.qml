@@ -41,6 +41,7 @@ Singleton {
                 property bool floating: true
                 property bool hang: false
                 property bool pureBlack: true
+                property string autoHideScreens: "" // regex on "<model> <connector>", e.g. "Odyssey"
                 property int eqOffset: 10
                 property int height: 38
                 property int margin: 8
@@ -97,9 +98,9 @@ Singleton {
             }
             property JsonObject game: JsonObject {
                 /* game mode turns itself on while a game window is open */
-                property bool auto: true
+                property bool auto: false
                 /* ...and switches the Odyssey to 1080p @ 120 Hz for it (back after) */
-                property bool autoRes: true
+                property bool autoRes: false
                 /* window classes that count as games (regex, case-insensitive) */
                 property string classes: "^steam_app_|^gamescope$|\\.exe$|^minecraft|^lutris-game"
             }

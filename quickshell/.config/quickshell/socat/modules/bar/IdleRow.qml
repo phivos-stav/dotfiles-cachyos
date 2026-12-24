@@ -13,6 +13,8 @@ Item {
     id: row
     required property ShellScreen barScreen
     required property string mode
+    property bool quiet: false // a game is on this monitor: no album art or equalizer
+    property bool offscreen: false // the bar is hidden (auto-hide, fullscreen)
     property int pad: 14
     property int eqInset: 10
     // gap between the clock and the equalizer (config: bar.eqOffset)
@@ -45,9 +47,8 @@ Item {
 
     Item {
         id: timeBox
-        // the clock stays centred: whatever sits on one side (game pad, unread badge) is mirrored as margin on the other
-        readonly property real badgeW: NotiServer.unread > 0 ? Math.max(14, Math.ceil(badgeText.implicitWidth) + 8) : 0
-        readonly property real targetM: Math.max(Toggles.gameMode ? 18 : 0, NotiServer.unread > 0 ? badgeW + 6 : 0)
+        // the clock stays centred: the game pad on its left is mirrored as margin on the right
+        readonly property real targetM: Toggles.gameMode ? 18 : 0
         readonly property real targetWidth: Math.ceil(clock.implicitWidth) + targetM * 2
         property real m: targetM
         width: Math.ceil(clock.implicitWidth) + m * 2
@@ -78,27 +79,6 @@ Item {
             height: 12
             iconName: "game-controller"
             tint: Colors.accent
-        }
-        /* unread notifications: count badge (9+ past nine) */
-        Rectangle {
-            visible: NotiServer.unread > 0
-            anchors.left: clock.right
-            anchors.leftMargin: 6
-            anchors.verticalCenter: parent.verticalCenter
-            width: timeBox.badgeW
-            height: 14
-            radius: 7
-            color: Colors.accent
-
-            StyledText {
-                id: badgeText
-                anchors.centerIn: parent
-                text: NotiServer.unread > 9 ? "9+" : NotiServer.unread
-                tabular: true
-                wght: Typography.wStrong
-                textSize: Config.cfg.appearance.fontSize - 5
-                color: Colors.pillBg
-            }
         }
     }
 
@@ -163,7 +143,7 @@ Item {
         id: artChip
         x: timeBox.x + timeBox.width
         anchors.verticalCenter: parent.verticalCenter
-        on: Config.cfg.island.activities && Media.playing && Media.title !== ""
+        on: !row.quiet && Config.cfg.island.activities && Media.playing && Media.title !== ""
         natural: 18
 
         ClippingRectangle {
@@ -193,6 +173,8 @@ Item {
 
     Eq {
         id: eq
+        live: !row.quiet
+        paused: row.offscreen
         x: artChip.x + artChip.width + row.eqNudge
         anchors.verticalCenter: parent.verticalCenter
     }

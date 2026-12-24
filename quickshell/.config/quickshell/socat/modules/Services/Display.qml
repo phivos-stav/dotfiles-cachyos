@@ -3,13 +3,13 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// The Samsung Odyssey mode that ~/.local/bin/samsung-res saves (1080 = 120 Hz, 1440 = 60 Hz
-// through the dock).
+// The Samsung Odyssey mode that ~/.local/bin/samsung-res saves (1080 = 180 Hz, 1440 = 120 Hz
+// on the G50SF).
 Singleton {
     id: root
 
     property string mode: "1440"
-    readonly property string label: mode === "1080" ? "1080p · 120 Hz" : "1440p · 60 Hz"
+    readonly property string label: mode === "1080" ? "1080p · 180 Hz" : "1440p · 120 Hz"
     property bool busy: false
 
     function set(m: string): void {

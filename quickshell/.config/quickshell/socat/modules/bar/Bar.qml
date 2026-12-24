@@ -24,7 +24,10 @@ Variants {
         readonly property int topGap: hang ? 0 : Config.cfg.bar.margin
         readonly property bool mine: (Compositor.focusedScreen ?? modelData) === modelData
         readonly property bool expanded: Island.open && Island.screen === modelData && WidgetTracker.current === ""
-        readonly property string mode: expanded ? "full" : (mine && Island.osdOn ? "osd" : (Island.popOn ? "pop" : "idle"))
+        /* a game is showing on this monitor: no notification/track/event pops and no music activity here,
+         * so the bar doesn't repaint over it (the other monitors' bars still show them) */
+        readonly property bool gameHere: Games.visibleOn(Hyprland.monitorFor(modelData))
+        readonly property string mode: expanded ? "full" : (mine && Island.osdOn ? "osd" : (Island.popOn && !gameHere ? "pop" : "idle"))
         readonly property string wantPage: expanded ? Island.page : ""
         /* the launcher and the control panel take over the whole island: the bar row gets sucked up out of view */
         readonly property bool launching: expanded && (Island.page === "launcher" || Island.page === "main" || Island.page === "clipboard")
@@ -35,36 +38,72 @@ Variants {
          * (fsEdge below), opening the island, or an OSD/pop brings it back; it hides again after the
          * mouse leaves it. Backup: Bar.qml.pre-fullscreen */
         readonly property bool fsHere: Hyprland.monitorFor(modelData)?.activeWorkspace?.hasFullscreen ?? false
+        /* auto-hide (OLED/burn-in): screens whose "model name" matches settings bar.autoHideScreens
+         * behave as if always fullscreen: the bar stays out of sight until the mouse hits the top edge */
+        readonly property bool autoHideHere: {
+            const re = Config.cfg.bar.autoHideScreens;
+            return re !== "" && new RegExp(re).test((modelData?.model ?? "") + " " + modelData?.name);
+        }
+        readonly property bool hideHere: fsHere || autoHideHere
         property bool peek: false
-        readonly property bool fsHidden: fsHere && !peek && mode === "idle"
-        onFsHereChanged: peek = false
+        readonly property bool fsHidden: hideHere && !peek && mode === "idle"
+        onHideHereChanged: peek = false
 
         Timer {
             id: peekTimer
             interval: 700
-            running: root.peek && !islHov.hovered && root.mode === "idle"
+            running: root.peek && !islHov.hovered && !edgeArea.containsMouse && root.mode === "idle"
             onTriggered: root.peek = false
         }
 
+        /* wake-up zone. Stays mapped the whole time the screen hides its bar (unmapping/remapping
+         * under the pointer made hover flaky). Hidden: 2px full-width strip + (no fullscreen) the
+         * island's own footprint, exactly as wide as the island so every point of it is either
+         * island or the bridge above it once shown. Shown: only the strip + the topGap bridge above
+         * the island, so it never covers (and steals clicks from) the island itself. */
         PanelWindow {
             id: fsEdge
             screen: root.modelData
-            visible: root.fsHere && !root.peek
+            visible: root.hideHere
             anchors {
                 top: true
                 left: true
                 right: true
             }
-            implicitHeight: 2
+            readonly property bool zoneOn: !root.fsHere
+            implicitHeight: root.topGap + root.hh
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "qs-bar-edge"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            mask: Region {
+                item: edgeStrip
+                Region {
+                    item: fsEdge.zoneOn ? edgeZone : edgeNone
+                }
+            }
+            Item {
+                id: edgeStrip
+                width: parent.width
+                height: 2
+            }
+            Item {
+                id: edgeNone
+                width: 0
+                height: 0
+            }
+            Item {
+                id: edgeZone
+                width: Math.round(root.idleW)
+                height: root.peek ? root.topGap : root.topGap + root.hh
+                x: Math.round((parent.width - width) / 2)
+            }
             MouseArea {
+                id: edgeArea
                 anchors.fill: parent
                 hoverEnabled: true
-                onEntered: root.peek = true
+                onContainsMouseChanged: if (containsMouse) root.peek = true
             }
         }
 
@@ -111,10 +150,20 @@ Variants {
         WlrLayershell.layer: WlrLayer.Overlay // always: Quickshell does not move a live surface between layers, and Top is hidden under fullscreen windows
         WlrLayershell.keyboardFocus: expanded && (Island.page === "power" || Island.page === "launcher" || Island.page === "clipboard") ? WlrKeyboardFocus.Exclusive : expanded && (Island.page === "themes" || Island.page === "walls") ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         implicitWidth: 656 // (2048 - 656) / 2 = 696 logical = 870 px at 125%: whole pixels, so the bar isn't resampled
-        implicitHeight: Math.min(modelData.height - root.topGap, 1000)
-        exclusiveZone: hh // Hyprland already adds margins.top (topGap); "hh + topGap" counted it twice
+        implicitHeight: Math.min((modelData?.height ?? 0) - root.topGap, 1000)
+        exclusiveZone: autoHideHere ? 0 : hh // auto-hide screens give windows the space; Hyprland already adds margins.top (topGap); "hh + topGap" counted it twice
         mask: Region {
-            item: root.fsHidden ? noMask : isl
+            item: root.fsHidden ? noMask : islMask
+        }
+        /* input region = the island's box without its hide/show Translate: a Region follows item
+         * geometry, not transforms, so masking `isl` itself left the input area stuck off-screen
+         * after an auto-hide peek (hover never reached the island, so it hid again) */
+        Item {
+            id: islMask
+            x: isl.x
+            y: isl.y
+            width: isl.width
+            height: isl.height
         }
         Item {
             id: noMask
@@ -129,10 +178,10 @@ Variants {
             visible: false
             asynchronous: true
             fillMode: Image.PreserveAspectCrop
-            x: -Math.round((root.modelData.width - root.width) / 2)
+            x: -Math.round(((root.modelData?.width ?? 0) - root.width) / 2)
             y: -root.topGap
-            width: root.modelData.width
-            height: root.modelData.height
+            width: (root.modelData?.width ?? 0)
+            height: (root.modelData?.height ?? 0)
             sourceSize: Qt.size(width, height)
             source: Config.cfg.wallpaper.wallpaper !== "" ? Qt.resolvedUrl(Config.cfg.wallpaper.wallpaper) : ""
         }
@@ -402,6 +451,8 @@ Variants {
                         id: idle
                         barScreen: root.modelData
                         mode: root.mode
+                        quiet: root.gameHere
+                        offscreen: root.fsHidden
                     }
 
                     OsdRow {
@@ -442,7 +493,7 @@ Variants {
                     x: Math.round((parent.width - width) / 2)
                     shown: root.expanded
                     backdrop: wall
-                    bx: Math.round((root.modelData.width - panel.width) / 2)
+                    bx: Math.round(((root.modelData?.width ?? 0) - panel.width) / 2)
                     by: root.topGap
                     opacity: takeIn ? 1 : 0
                     visible: opacity > 0

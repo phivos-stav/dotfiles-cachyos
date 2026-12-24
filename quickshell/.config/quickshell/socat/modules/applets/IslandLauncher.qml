@@ -106,14 +106,14 @@ Item {
             title: "Sleep",
             sub: "Suspend the machine",
             icon: "moon",
-            cmd: ["systemctl", "suspend"],
+            fn: "sleep",
             system: true
         },
         {
             title: "Log out",
             sub: "End this session",
             icon: "sign-out",
-            cmd: ["hyprctl", "dispatch", "exit"],
+            cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"],
             system: true,
             danger: true
         },
@@ -434,6 +434,9 @@ Item {
             } else if (it.c.fn === "lock") {
                 Island.dismiss();
                 Toggles.lock();
+            } else if (it.c.fn === "sleep") {
+                Island.dismiss();
+                Toggles.sleep();
             } else {
                 Island.dismiss();
                 Quickshell.execDetached(it.c.cmd);

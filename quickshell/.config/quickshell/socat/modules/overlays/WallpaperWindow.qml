@@ -15,8 +15,8 @@ Variants {
         visible: open || picker.sheetOpacity > 0
         anchors.bottom: true
         margins.bottom: 30
-        implicitWidth: Math.min(980, modelData.width - 60)
-        implicitHeight: Math.min(640, modelData.height - 120)
+        implicitWidth: Math.min(980, (modelData?.width ?? 0) - 60)
+        implicitHeight: Math.min(640, (modelData?.height ?? 0) - 120)
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         WlrLayershell.layer: WlrLayer.Overlay

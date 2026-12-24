@@ -320,7 +320,7 @@ Singleton {
     }
 
     Connections {
-        target: Audio.defaultAudio?.audio
+        target: Audio.defaultAudio?.audio ?? null
         ignoreUnknownSignals: true
         function onVolumeChanged() {
             root.showOsd("volume");

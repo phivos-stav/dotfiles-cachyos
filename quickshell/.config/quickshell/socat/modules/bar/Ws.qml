@@ -35,7 +35,7 @@ Item {
     }
 
     function step(dir) {
-        const all = WindowManager.screenProjection(root.barScreen).windowsets.values ?? [];
+        const all = (WindowManager.screenProjection(root.barScreen)?.windowsets ?? []).values ?? [];
         const sets = all.filter(root.isShown);
         let cur = -1;
         for (let i = 0; i < sets.length; i++) {
@@ -68,7 +68,7 @@ Item {
 
         Repeater {
             id: rep
-            model: WindowManager.screenProjection(root.barScreen).windowsets
+            model: (WindowManager.screenProjection(root.barScreen)?.windowsets ?? [])
             onItemAdded: Qt.callLater(root.recalc)
             onItemRemoved: Qt.callLater(root.recalc)
 

@@ -2,7 +2,7 @@
     "appearance": {
         "accent": "base0D",
         "controlStyle": "classic",
-        "currentTheme": "base16-black-metal-bathory.json",
+        "currentTheme": "base16-black-metal-dark-funeral.json",
         "font": "Inter",
         "fontScale": 1,
         "fontSize": 14,
@@ -10,6 +10,7 @@
         "rounding": 24
     },
     "bar": {
+        "autoHideScreens": "Odyssey",
         "eqOffset": 10,
         "floating": true,
         "hang": false,
@@ -32,8 +33,8 @@
         "showTrash": true
     },
     "game": {
-        "auto": true,
-        "autoRes": true,
+        "auto": false,
+        "autoRes": false,
         "classes": "^steam_app_|^gamescope$|\\.exe$|^minecraft|^lutris-game"
     },
     "island": {
@@ -56,7 +57,7 @@
     },
     "wallpaper": {
         "wallDir": "/home/phivoss/Pictures/Wallpapers",
-        "wallpaper": "/home/phivoss/Projects/Wallpapers/Industrial.png"
+        "wallpaper": "/home/phivoss/Pictures/Wallpapers/Black_knight.jpg"
     },
     "widgets": {
         "calendar": false,
@@ -85,7 +86,7 @@
         },
         "location": "",
         "monitor": 0,
-        "music": true,
+        "music": false,
         "system": false,
         "weather": false
     },

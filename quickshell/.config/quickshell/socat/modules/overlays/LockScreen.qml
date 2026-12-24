@@ -18,7 +18,6 @@ import qs.modules.notifications
 //   wifi / battery status top-right, sharp wallpaper that blurs once you start typing.
 //
 //   qs ipc call lock lock      -> lock
-//   qs ipc call lock unlock    -> EMERGENCY EXIT (see note below)
 Scope {
     id: root
 
@@ -238,11 +237,6 @@ Scope {
             root.failed = false;
             sessionLock.locked = true;
         }
-        // Handy while testing from a TTY or over ssh. Remove this function once
-        // everything works, otherwise any process of yours can unlock the screen.
-        function unlock() {
-            sessionLock.locked = false;
-        }
     }
 
     Connections {
@@ -252,6 +246,26 @@ Scope {
             root.buffer = "";
             root.failed = false;
             sessionLock.locked = true;
+        }
+        function onSleepRequested() {
+            Toggles.lock();
+            if (sessionLock.secure) {
+                root.powerAction("suspend");
+            } else {
+                root.sleepPending = true;
+                sleepTimeout.restart();
+            }
+        }
+    }
+
+    // Sleep waits until every screen is really covered; if that fails, stay awake and say so.
+    property bool sleepPending: false
+    Timer {
+        id: sleepTimeout
+        interval: 5000
+        onTriggered: {
+            root.sleepPending = false;
+            Quickshell.execDetached(["notify-send", "-u", "critical", "Sleep cancelled", "The screen could not be locked"]);
         }
     }
 
@@ -276,6 +290,13 @@ Scope {
     WlSessionLock {
         id: sessionLock
         locked: false
+        onSecureChanged: {
+            if (secure && root.sleepPending) {
+                root.sleepPending = false;
+                sleepTimeout.stop();
+                root.powerAction("suspend");
+            }
+        }
 
         WlSessionLockSurface {
             id: surface

@@ -16,8 +16,8 @@ Item {
     visible: shown
     width: shown ? cardSize.width : 0
     height: shown ? cardSize.height : 0
-    x: spot.x - win.screen.x
-    y: spot.y - win.screen.y
+    x: spot.x - (win.screen?.x ?? 0)
+    y: spot.y - (win.screen?.y ?? 0)
     z: dragging ? 10 : 0
 
     default property alias content: holder.data

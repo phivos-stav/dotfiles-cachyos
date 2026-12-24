@@ -24,7 +24,7 @@ Variants {
             asynchronous: true
             anchors.fill: parent
             fillMode: Image.PreserveAspectCrop
-            sourceSize: Qt.size(root.modelData.width * root.modelData.devicePixelRatio, root.modelData.height * root.modelData.devicePixelRatio)
+            sourceSize: Qt.size((root.modelData?.width ?? 0) * (root.modelData?.devicePixelRatio ?? 1), (root.modelData?.height ?? 0) * (root.modelData?.devicePixelRatio ?? 1))
             source: Config.cfg.wallpaper.wallpaper !== "" ? Qt.resolvedUrl(Config.cfg.wallpaper.wallpaper) : ""
         }
     }

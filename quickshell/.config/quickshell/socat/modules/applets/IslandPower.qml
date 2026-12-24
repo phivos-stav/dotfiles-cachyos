@@ -34,13 +34,13 @@ Item {
         {
             label: "Sleep",
             icon: "moon",
-            cmd: ["systemctl", "suspend"],
+            fn: "sleep",
             danger: false
         },
         {
             label: "Logout",
             icon: "sign-out",
-            cmd: ["hyprctl", "dispatch", "exit"],
+            cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"],
             danger: false
         }
     ]
@@ -61,7 +61,10 @@ Item {
     function run(i) {
         const a = root.actions[i];
         Island.dismiss();
-        Quickshell.execDetached(a.cmd);
+        if (a.fn === "sleep")
+            Toggles.sleep();
+        else
+            Quickshell.execDetached(a.cmd);
     }
 
     function move(dir) {
